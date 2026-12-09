@@ -1,8 +1,8 @@
 diff --git a/Include/cpython/object.h b/Include/cpython/object.h
-index c0809effb99..295898adb26 100644
+index 82d88b2e4c5..c1b639dd627 100644
 --- a/Include/cpython/object.h
 +++ b/Include/cpython/object.h
-@@ -548,8 +548,12 @@
+@@ -550,8 +550,12 @@
  #elif defined(__arm__) && __ARM_ARCH >= 7
      __asm__ ("mrc p15, 0, %0, c13, c0, 3\nbic %0, %0, #3" : "=r" (tid));
  #elif defined(__aarch64__) && defined(__APPLE__)
@@ -94,7 +94,7 @@ index 0aebd5877d4..220acbf1b96 100644
                  with open(name) as f:
                      name = _os.path.join(
 diff --git a/Lib/ctypes/util.py b/Lib/ctypes/util.py
-index 015c62b31a1..c893fc8375a 100644
+index 40b270f08aa..d510ac213cf 100644
 --- a/Lib/ctypes/util.py
 +++ b/Lib/ctypes/util.py
 @@ -133,7 +133,7 @@
@@ -107,7 +107,7 @@ index 015c62b31a1..c893fc8375a 100644
      def find_library(name):
          possible = ['lib%s.dylib' % name,
 diff --git a/Lib/importlib/_bootstrap_external.py b/Lib/importlib/_bootstrap_external.py
-index 176652230c0..cf99c60c3fa 100644
+index 7741af1d38b..6be8b54237a 100644
 --- a/Lib/importlib/_bootstrap_external.py
 +++ b/Lib/importlib/_bootstrap_external.py
 @@ -52,7 +52,7 @@
@@ -119,7 +119,7 @@ index 176652230c0..cf99c60c3fa 100644
  _CASE_INSENSITIVE_PLATFORMS =  (_CASE_INSENSITIVE_PLATFORMS_BYTES_KEY
                                  + _CASE_INSENSITIVE_PLATFORMS_STR_KEY)
  
-@@ -1567,7 +1567,7 @@
+@@ -1572,7 +1572,7 @@
      """
      extension_loaders = []
      if hasattr(_imp, 'create_dynamic'):
@@ -300,7 +300,7 @@ index 89e136d7b10..8d2063607a6 100644
  
      def joinuser(*args):
 diff --git a/Lib/subprocess.py b/Lib/subprocess.py
-index 4a956cd6d6e..e21549fcd64 100644
+index 57dc3ff3b46..10d9218be59 100644
 --- a/Lib/subprocess.py
 +++ b/Lib/subprocess.py
 @@ -75,7 +75,7 @@
@@ -313,7 +313,7 @@ index 4a956cd6d6e..e21549fcd64 100644
  if _mswindows:
      import _winapi
 diff --git a/Lib/sysconfig/__init__.py b/Lib/sysconfig/__init__.py
-index b93155131c6..8a92ae13e22 100644
+index 7565ea0e24b..5eea2acf484 100644
 --- a/Lib/sysconfig/__init__.py
 +++ b/Lib/sysconfig/__init__.py
 @@ -23,6 +23,9 @@
@@ -355,10 +355,10 @@ index b93155131c6..8a92ae13e22 100644
              import _osx_support
              osname, release, machine = _osx_support.get_platform_osx(
 diff --git a/Lib/test/datetimetester.py b/Lib/test/datetimetester.py
-index dae71a6b667..fd5b0ea20be 100644
+index 8d78ab0ba9a..f1a9d17bc6e 100644
 --- a/Lib/test/datetimetester.py
 +++ b/Lib/test/datetimetester.py
-@@ -7423,9 +7423,9 @@
+@@ -7443,9 +7443,9 @@
                      self.assertEqual(dt_orig, dt_rt)
  
      def test_type_check_in_subinterp(self):
@@ -384,10 +384,10 @@ index f3bfa6c0982..49486b08ae9 100644
  COMMAND_TIMEOUT = 60.0
  
 diff --git a/Lib/test/support/__init__.py b/Lib/test/support/__init__.py
-index ff5181833c7..9c9e758a04a 100644
+index 125bf584215..f4ba5f769f6 100644
 --- a/Lib/test/support/__init__.py
 +++ b/Lib/test/support/__init__.py
-@@ -601,7 +601,7 @@
+@@ -607,7 +607,7 @@
          sys.platform == "android", f"Android blocks {name} with SELinux"
      )
  
@@ -396,7 +396,7 @@ index ff5181833c7..9c9e758a04a 100644
      unix_shell = '/system/bin/sh' if is_android else '/bin/sh'
  else:
      unix_shell = None
-@@ -620,7 +620,7 @@
+@@ -626,7 +626,7 @@
  def skip_wasi_stack_overflow():
      return unittest.skipIf(is_wasi, "Exhausts stack on WASI")
  
@@ -418,10 +418,10 @@ index ec5a26bc1c0..1b66f9c7646 100644
          expected = 'spam spam spam spam spam'
          subinterp = _interpreters.create()
 diff --git a/Lib/test/test_ctypes/test_dllist.py b/Lib/test/test_ctypes/test_dllist.py
-index 15603dc3d77..bff6c0fb95f 100644
+index 689c81484d4..d9cecdfc0c1 100644
 --- a/Lib/test/test_ctypes/test_dllist.py
 +++ b/Lib/test/test_ctypes/test_dllist.py
-@@ -7,7 +7,7 @@
+@@ -8,7 +8,7 @@
  
  
  WINDOWS = os.name == "nt"
@@ -501,7 +501,7 @@ index ec8b544a6b0..26020844023 100644
      if objc:
          # If objc exists, we know ctypes is also importable.
 diff --git a/Makefile.pre.in b/Makefile.pre.in
-index 95fefcc3a75..6ee9a3e50c0 100644
+index d3883e38a90..d20ae065daf 100644
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
 @@ -215,6 +215,12 @@
@@ -555,7 +555,7 @@ index f5cd73bdea8..6c1863c943b 100644
  #  elif !defined(TARGET_OS_OSX) || TARGET_OS_OSX
  PLATFORM_TRIPLET=darwin
 diff --git a/Platforms/Apple/__main__.py b/Platforms/Apple/__main__.py
-index 4d29c240baa..4ccea492813 100644
+index 5650c01a2e1..da6ffab4a95 100644
 --- a/Platforms/Apple/__main__.py
 +++ b/Platforms/Apple/__main__.py
 @@ -5,17 +5,20 @@
@@ -582,7 +582,7 @@ index 4d29c240baa..4ccea492813 100644
  # * Combine the outputs of the builds from the previous step into a single
  #   XCframework, merging binaries into a "fat" binary if necessary
  # * Clone a copy of the testbed, configured to use the XCframework
-@@ -75,6 +78,32 @@
+@@ -75,9 +78,40 @@
              "x86_64-apple-ios-simulator": "x86_64-iphonesimulator",
          },
      },
@@ -615,7 +615,15 @@ index 4d29c240baa..4ccea492813 100644
  }
  
  
-@@ -136,11 +165,24 @@
++def platform_name(value):
++    """Return the canonical spelling for a platform name."""
++    return {p.lower(): p for p in HOSTS.keys()}.get(value.lower(), value)
++
++
+ def subdir(name: str, create: bool = False) -> Path:
+     """Ensure that a cross-build directory for the given name exists."""
+     path = CROSS_BUILD_DIR / name
+@@ -136,11 +170,24 @@
          print(f"export {key}={shlex.quote(value)}")
  
  
@@ -641,7 +649,7 @@ index 4d29c240baa..4ccea492813 100644
              str(subdir(host) / "prefix"),
              "/usr/bin",
              "/bin",
-@@ -314,8 +356,8 @@
+@@ -314,8 +361,8 @@
      Downloads binaries if they aren't already present. Downloads will be stored
      in provided cache directory.
  
@@ -652,7 +660,7 @@ index 4d29c240baa..4ccea492813 100644
      """
      # To create new builds of these dependencies, usually all that's necessary
      # is to push a tag to the cpython-apple-source-deps repository, and GitHub
-@@ -340,9 +382,9 @@
+@@ -340,9 +387,9 @@
          )
          shutil.unpack_archive(archive_path, prefix_dir)
  
@@ -665,7 +673,7 @@ index 4d29c240baa..4ccea492813 100644
          for dylib in prefix_dir.glob("**/*.dylib"):
              dylib.unlink()
  
-@@ -409,6 +451,7 @@
+@@ -409,6 +456,7 @@
              f"--build={sysconfig.get_config_var('BUILD_GNU_TYPE')}",
              f"--with-build-python={build_python_path()}",
              "--with-system-libmpdec",
@@ -673,7 +681,7 @@ index 4d29c240baa..4ccea492813 100644
              "--enable-framework",
              # Dependent libraries.
              f"--with-openssl={prefix_dir}",
-@@ -451,7 +494,8 @@
+@@ -451,7 +499,8 @@
      """
      return (
          CROSS_BUILD_DIR
@@ -683,7 +691,15 @@ index 4d29c240baa..4ccea492813 100644
      )
  
  
-@@ -673,7 +717,7 @@
+@@ -525,6 +574,7 @@
+ def create_xcframework(platform: str) -> str:
+     """Build an XCframework from the component parts for the platform.
+ 
++    :param platform: The platform being packaged (e.g., iOS).
+     :return: The version number of the Python version that was packaged.
+     """
+     package_path = CROSS_BUILD_DIR / platform
+@@ -673,7 +723,7 @@
              host_path = (
                  CROSS_BUILD_DIR
                  / host_triple
@@ -692,6 +708,35 @@ index 4d29c240baa..4ccea492813 100644
                  / multiarch
              )
              host_framework = host_path / "Python.framework"
+@@ -703,7 +753,10 @@
+ 
+     print(" - build tools")
+     shutil.copytree(
+-        PYTHON_DIR / "Platforms/Apple/testbed/Python.xcframework/build",
++        PYTHON_DIR
++        / "Platforms/Apple/testbed"
++        / "Python.xcframework"
++        / "build",
+         package_path / "Python.xcframework/build",
+     )
+ 
+@@ -952,6 +1005,7 @@
+         cmd.add_argument(
+             "platform",
+             choices=HOSTS.keys(),
++            type=platform_name,
+             help="The target platform to build",
+         )
+ 
+@@ -995,7 +1049,7 @@
+             dest="cross_build_dir",
+             type=Path,
+             help=(
+-                "Path to the cross-build directory "
++                "Base path of the cross-build directory "
+                 f"(default: {CROSS_BUILD_DIR}). Can also be set "
+                 "with the CROSS_BUILD_DIR environment variable."
+             ),
 diff --git a/Platforms/Apple/iOS/Resources/Info.plist.in b/Platforms/Apple/iOS/Resources/Info.plist.in
 index c3e261ecd9e..26ef7a95de4 100644
 --- a/Platforms/Apple/iOS/Resources/Info.plist.in
@@ -848,10 +893,10 @@ index 00000000000..a20d476fa7b
 +</dict>
 +</plist>
 diff --git a/Platforms/Apple/testbed/Python.xcframework/build/utils.sh b/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
-index e54471f68b7..c91afd78fd3 100755
+index 1ae671a530c..61e79335d0a 100755
 --- a/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
 +++ b/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
-@@ -34,9 +34,38 @@
+@@ -35,9 +35,38 @@
          else
              SLICE_FOLDER="ios-arm64_x86_64-simulator"
          fi
@@ -1020,7 +1065,7 @@ index 00000000000..2fc2112e477
 +It should be used as a target for `--enable-framework` when compiling an visionOS on-device
 +build for testing purposes.
 diff --git a/Platforms/Apple/testbed/__main__.py b/Platforms/Apple/testbed/__main__.py
-index c4c60e99ca9..97afc03fa34 100644
+index fa4ae4c424a..59b0f9871f5 100644
 --- a/Platforms/Apple/testbed/__main__.py
 +++ b/Platforms/Apple/testbed/__main__.py
 @@ -10,6 +10,9 @@
@@ -1077,7 +1122,7 @@ index c4c60e99ca9..97afc03fa34 100644
      else:
          raise ValueError(f"Unknown platform {platform}")
  
-@@ -303,7 +334,7 @@
+@@ -304,10 +335,16 @@
      # many platforms, but when cloned, only one platform is preserved.
      available_platforms = [
          platform
@@ -1086,7 +1131,24 @@ index c4c60e99ca9..97afc03fa34 100644
          if (Path(__file__).parent / f"{platform}Testbed").is_dir()
      ]
  
-@@ -357,7 +388,7 @@
++    def platform_name(value):
++        """Return the canonical spelling for a platform name."""
++        return {p.lower(): p for p in available_platforms}.get(
++            value.lower(), value
++        )
++
+     parser = argparse.ArgumentParser(
+         description=(
+             "Manages the process of testing an Apple Python project "
+@@ -336,6 +373,7 @@
+         dest="platform",
+         choices=available_platforms,
+         default=available_platforms[0],
++        type=platform_name,
+         help=f"The platform to target (default: {available_platforms[0]})",
+     )
+     clone.add_argument(
+@@ -358,7 +396,7 @@
          ),
          description=(
              "Run a testbed project. The arguments provided after `--` will be "
@@ -1095,12 +1157,20 @@ index c4c60e99ca9..97afc03fa34 100644
              "`python -m`."
          ),
          help="Run a testbed project",
+@@ -368,6 +406,7 @@
+         dest="platform",
+         choices=available_platforms,
+         default=available_platforms[0],
++        type=platform_name,
+         help=f"The platform to target (default: {available_platforms[0]})",
+     )
+     run.add_argument(
 diff --git a/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
-index 00000000000..85e7047dfb7
+index 00000000000..e63359e6cc4
 --- /dev/null
 +++ b/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj
-@@ -0,0 +1,506 @@
+@@ -0,0 +1,508 @@
 +// !$*UTF8*$!
 +{
 +	archiveVersion = 1;
@@ -1140,6 +1210,7 @@ index 00000000000..85e7047dfb7
 +/* End PBXCopyFilesBuildPhase section */
 +
 +/* Begin PBXFileReference section */
++		60214C9030AD4273006FA640 /* prepare_python_code.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = prepare_python_code.sh; sourceTree = "<group>"; };
 +		6077B3802E82A4BE00E3D6A3 /* tvOSTestbed.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = tvOSTestbed.xctestplan; sourceTree = "<group>"; };
 +		EE7C8A1C2DCD6FF3003206DB /* Python.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Python.xcframework; sourceTree = "<group>"; };
 +		EE989E4E2DCD6E780036B268 /* tvOSTestbed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tvOSTestbed.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1201,6 +1272,7 @@ index 00000000000..85e7047dfb7
 +			children = (
 +				6077B3802E82A4BE00E3D6A3 /* tvOSTestbed.xctestplan */,
 +				EE7C8A1C2DCD6FF3003206DB /* Python.xcframework */,
++				60214C9030AD4273006FA640 /* prepare_python_code.sh */,
 +				EE989E502DCD6E780036B268 /* tvOSTestbed */,
 +				EE989E682DCD6E7A0036B268 /* TestbedTests */,
 +				EE989E4F2DCD6E780036B268 /* Products */,
@@ -1339,7 +1411,7 @@ index 00000000000..85e7047dfb7
 +			);
 +			runOnlyForDeploymentPostprocessing = 0;
 +			shellPath = /bin/sh;
-+			shellScript = "set -e\n\nsource $PROJECT_DIR/Python.xcframework/build/utils.sh\n\ninstall_python Python.xcframework app app_packages\n";
++			shellScript = "set -e\nsource \"$PROJECT_DIR/prepare_python_code.sh\"\n";
 +			showEnvVarsInLog = 0;
 +		};
 +/* End PBXShellScriptBuildPhase section */
@@ -2003,10 +2075,10 @@ index 00000000000..6d84447c031
 +</plist>
 diff --git a/Platforms/Apple/testbed/visionOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/visionOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
-index 00000000000..d3ca84bd32c
+index 00000000000..b60c2c94f1b
 --- /dev/null
 +++ b/Platforms/Apple/testbed/visionOSTestbed.xcodeproj/project.pbxproj
-@@ -0,0 +1,550 @@
+@@ -0,0 +1,551 @@
 +// !$*UTF8*$!
 +{
 +	archiveVersion = 1;
@@ -2058,6 +2130,7 @@ index 00000000000..d3ca84bd32c
 +/* End PBXCopyFilesBuildPhase section */
 +
 +/* Begin PBXFileReference section */
++		60214C9030AD4273006FA640 /* prepare_python_code.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = prepare_python_code.sh; sourceTree = "<group>"; };
 +		6077B3D62E82E60C00E3D6A3 /* visionOSTestbed.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = visionOSTestbed.xctestplan; sourceTree = "<group>"; };
 +		607A66122B0EFA380010BFC8 /* visionOSTestbed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = visionOSTestbed.app; sourceTree = BUILT_PRODUCTS_DIR; };
 +		607A662D2B0EFA3A0010BFC8 /* TestbedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TestbedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -2119,7 +2192,7 @@ index 00000000000..d3ca84bd32c
 +			children = (
 +				6077B3D62E82E60C00E3D6A3 /* visionOSTestbed.xctestplan */,
 +				EEE9C80C2DAB5ECA0056F8C6 /* Python.xcframework */,
-+				607A66142B0EFA380010BFC8 /* visionOSTestbed */,
++				60214C9030AD4273006FA640 /* prepare_python_code.sh */,				607A66142B0EFA380010BFC8 /* visionOSTestbed */,
 +				607A66302B0EFA3A0010BFC8 /* TestbedTests */,
 +				607A66132B0EFA380010BFC8 /* Products */,
 +			);
@@ -2259,7 +2332,7 @@ index 00000000000..d3ca84bd32c
 +			);
 +			runOnlyForDeploymentPostprocessing = 0;
 +			shellPath = /bin/sh;
-+			shellScript = "set -e\n\nsource $PROJECT_DIR/Python.xcframework/build/utils.sh\n\ninstall_python Python.xcframework app app_packages\n";
++			shellScript = "set -e\nsource \"$PROJECT_DIR/prepare_python_code.sh\"\n";
 +			showEnvVarsInLog = 0;
 +		};
 +/* End PBXShellScriptBuildPhase section */
@@ -2975,10 +3048,10 @@ index 00000000000..11a8230d1d2
 +</plist>
 diff --git a/Platforms/Apple/testbed/watchOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/watchOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
-index 00000000000..a4c77addc35
+index 00000000000..53818a36435
 --- /dev/null
 +++ b/Platforms/Apple/testbed/watchOSTestbed.xcodeproj/project.pbxproj
-@@ -0,0 +1,490 @@
+@@ -0,0 +1,491 @@
 +// !$*UTF8*$!
 +{
 +	archiveVersion = 1;
@@ -3018,6 +3091,7 @@ index 00000000000..a4c77addc35
 +/* End PBXCopyFilesBuildPhase section */
 +
 +/* Begin PBXFileReference section */
++		60214C9030AD4273006FA640 /* prepare_python_code.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = prepare_python_code.sh; sourceTree = "<group>"; };
 +		60F7C0062EB0000000A1B2C3 /* watchOSTestbed.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = watchOSTestbed.xctestplan; sourceTree = "<group>"; };
 +		60F7C0072EB0000000A1B2C3 /* Python.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Python.xcframework; sourceTree = "<group>"; };
 +		60F7C0082EB0000000A1B2C3 /* watchOSTestbed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = watchOSTestbed.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -3217,7 +3291,7 @@ index 00000000000..a4c77addc35
 +			);
 +			runOnlyForDeploymentPostprocessing = 0;
 +			shellPath = /bin/sh;
-+			shellScript = "set -e\n\nsource $PROJECT_DIR/Python.xcframework/build/utils.sh\n\ninstall_python Python.xcframework app app_packages\n";
++			shellScript = "set -e\nsource \"$PROJECT_DIR/prepare_python_code.sh\"\n";
 +			showEnvVarsInLog = 0;
 +		};
 +/* End PBXShellScriptBuildPhase section */
@@ -3754,10 +3828,10 @@ index 00000000000..4f25642a8e2
 +</plist>
 diff --git a/Platforms/Apple/tvOS/README.md b/Platforms/Apple/tvOS/README.md
 new file mode 100644
-index 00000000000..24e1cb239ba
+index 00000000000..de4d5e209bf
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/README.md
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,30 @@
 +# Python on tvOS README
 +
 +This document provides a quick overview of some tvOS specific features in the
@@ -3786,6 +3860,8 @@ index 00000000000..24e1cb239ba
 +
 +- The tvOS testbed Xcode template project is stored in
 +  `Platforms/Apple/testbed/tvOSTestbed`.
++
++- `platform.ios_ver()` will return tvOS-relevant version information.
 diff --git a/Platforms/Apple/tvOS/Resources/Info.plist.in b/Platforms/Apple/tvOS/Resources/Info.plist.in
 new file mode 100644
 index 00000000000..b913504d69e
@@ -3828,67 +3904,67 @@ index 00000000000..b913504d69e
 +</plist>
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-ar b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-ar
 new file mode 100755
-index 00000000000..e302748a13c
+index 00000000000..482a8da6c64
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvos${TVOS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang
 new file mode 100755
-index 00000000000..7fb6d3d901c
+index 00000000000..c08cefd6067
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvos${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET} "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang++
 new file mode 100755
-index 00000000000..33bfb1367c3
+index 00000000000..3425d57aafa
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvos${TVOS_SDK_VERSION} clang++ -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET} "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-cpp b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-cpp
 new file mode 100755
-index 00000000000..641c1bc8d18
+index 00000000000..8466e9ada39
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvos${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET} -E "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-ar b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-ar
 new file mode 100755
-index 00000000000..87ef5015aae
+index 00000000000..a0b20edc7a9
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang
 new file mode 100755
-index 00000000000..c8719cb0318
+index 00000000000..fa5e7cbd5bc
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang++
 new file mode 100755
-index 00000000000..e3f0e720f7f
+index 00000000000..b3f82e8ca36
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang++ -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-cpp b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-cpp
 new file mode 100755
-index 00000000000..f9a37b72a61
+index 00000000000..aba485f1e23
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator -E "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-strip b/Platforms/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-strip
 new file mode 100755
@@ -3908,35 +3984,35 @@ index 00000000000..ee1d2b95ff1
 +xcrun --sdk iphoneos${TVOS_SDK_VERSION} strip -arch arm64 "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-ar b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-ar
 new file mode 100755
-index 00000000000..87ef5015aae
+index 00000000000..a0b20edc7a9
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang
 new file mode 100755
-index 00000000000..ea0cc26cbd9
+index 00000000000..6c1a538b64d
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target x86_64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang++ b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang++
 new file mode 100755
-index 00000000000..f18f3603169
+index 00000000000..efa76909c37
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang++ -target x86_64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-cpp b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-cpp
 new file mode 100755
-index 00000000000..b98054d1ce2
+index 00000000000..f6ad1a5c2e2
 --- /dev/null
 +++ b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target x86_64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator -E "$@"
 diff --git a/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-strip b/Platforms/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-strip
 new file mode 100755
@@ -3961,10 +4037,10 @@ index 00000000000..4acff2c6051
 +#endif
 diff --git a/Platforms/Apple/visionOS/README.md b/Platforms/Apple/visionOS/README.md
 new file mode 100644
-index 00000000000..f6bdb2608e2
+index 00000000000..45bf0157137
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/README.md
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,30 @@
 +# Python on visionOS README
 +
 +This document provides a quick overview of some visionOS specific features in the
@@ -3988,11 +4064,13 @@ index 00000000000..f6bdb2608e2
 +  `XROS_DEPLOYMENT_TARGET` environment variable.
 +
 +- When referencing platforms, the visionOS compiler triples are:
-+  - `arm64-apple-visionOS` for Apple Vision devices
-+  - `arm64-apple-visionOS-simulator` for Apple Vision simulators
++  - `arm64-apple-xros` for Apple Vision devices
++  - `arm64-apple-xros-simulator` for Apple Vision simulators
 +
 +- The visionOS testbed Xcode template project is stored in
 +  `Platforms/Apple/testbed/visionOSTestbed`.
++
++- `platform.ios_ver()` will return visionOS-relevant version information.
 diff --git a/Platforms/Apple/visionOS/Resources/Info.plist.in b/Platforms/Apple/visionOS/Resources/Info.plist.in
 new file mode 100644
 index 00000000000..c3dd63ced8d
@@ -4035,67 +4113,67 @@ index 00000000000..c3dd63ced8d
 +</plist>
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-ar b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-ar
 new file mode 100755
-index 00000000000..9fd78a205f3
+index 00000000000..f31c0fc3b89
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xros${XROS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-clang b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-clang
 new file mode 100755
-index 00000000000..9a1a757cbd0
+index 00000000000..d2405ac3405
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xros${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET} "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-clang++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-clang++
 new file mode 100755
-index 00000000000..f64fcfc11cd
+index 00000000000..9063f19ef9a
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xros${XROS_SDK_VERSION} clang++ -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET} "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-cpp b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-cpp
 new file mode 100755
-index 00000000000..d6492eff052
+index 00000000000..17a40cbbee1
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xros${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET} -E "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-ar b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-ar
 new file mode 100755
-index 00000000000..b202330fb5d
+index 00000000000..cf0468377b3
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xrsimulator${XROS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang
 new file mode 100755
-index 00000000000..87b0aba0751
+index 00000000000..ef57a9b7610
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xrsimulator${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang++
 new file mode 100755
-index 00000000000..c89d48f1cb8
+index 00000000000..0cc3ec32865
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xrsimulator${XROS_SDK_VERSION} clang++ -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-cpp b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-cpp
 new file mode 100755
-index 00000000000..ee11e018ae0
+index 00000000000..835a54a0f9e
 --- /dev/null
 +++ b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk xrsimulator${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET}-simulator -E "$@"
 diff --git a/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-strip b/Platforms/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-strip
 new file mode 100644
@@ -4124,10 +4202,10 @@ index 00000000000..2a433078400
 +#endif
 diff --git a/Platforms/Apple/watchOS/README.md b/Platforms/Apple/watchOS/README.md
 new file mode 100644
-index 00000000000..44f23e327cb
+index 00000000000..6d96ac48556
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/README.md
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,31 @@
 +# Python on watchOS README
 +
 +This document provides a quick overview of some watchOS specific features in the
@@ -4157,6 +4235,8 @@ index 00000000000..44f23e327cb
 +
 +- The watchOS testbed Xcode template project is stored in
 +  `Platforms/Apple/testbed/watchOSTestbed`.
++
++- `platform.ios_ver()` will return watchOS-relevant version information.
 diff --git a/Platforms/Apple/watchOS/Resources/Info.plist.in b/Platforms/Apple/watchOS/Resources/Info.plist.in
 new file mode 100644
 index 00000000000..b2f64710d70
@@ -4199,35 +4279,35 @@ index 00000000000..b2f64710d70
 +</plist>
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-ar b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-ar
 new file mode 100755
-index 00000000000..dda2b211bd5
+index 00000000000..0e1b948633e
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang
 new file mode 100755
-index 00000000000..fe834d3efe4
+index 00000000000..6911a2e3bf3
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang -target arm64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang++ b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang++
 new file mode 100755
-index 00000000000..757f3a26d8f
+index 00000000000..7dacb3d8585
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang++ -target arm64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-cpp b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-cpp
 new file mode 100755
-index 00000000000..fdb57d9e010
+index 00000000000..a31bc3fb7e4
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator clang -target arm64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator -E "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-strip b/Platforms/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-strip
 new file mode 100755
@@ -4247,67 +4327,67 @@ index 00000000000..efe5a1260ad
 +xcrun --sdk watchos${WATCHOS_SDK_VERSION} strip -arch arm64 "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-ar b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-ar
 new file mode 100755
-index 00000000000..029f9a32073
+index 00000000000..78b647b78e5
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchos${WATCHOS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang
 new file mode 100755
-index 00000000000..285036d4010
+index 00000000000..cf7c175b1b0
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchos${WATCHOS_SDK_VERSION} clang -target arm64_32-apple-watchos${WATCHOS_DEPLOYMENT_TARGET} "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang++ b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang++
 new file mode 100755
-index 00000000000..c8f60ebec51
+index 00000000000..c3e6ddfa1fe
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchos${WATCHOS_SDK_VERSION} clang++ -target arm64_32-apple-watchos${WATCHOS_DEPLOYMENT_TARGET} "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-cpp b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-cpp
 new file mode 100755
-index 00000000000..b411fc25aa4
+index 00000000000..d038450a901
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchos${WATCHOS_SDK_VERSION} clang -target arm64_32-apple-watchos${WATCHOS_DEPLOYMENT_TARGET} -E "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-ar b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-ar
 new file mode 100755
-index 00000000000..dda2b211bd5
+index 00000000000..0e1b948633e
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-ar
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} ar "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang
 new file mode 100755
-index 00000000000..4776b9b5348
+index 00000000000..a839a93ab47
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang -target x86_64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang++ b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang++
 new file mode 100755
-index 00000000000..e9b0c5f4b87
+index 00000000000..f0ecc650dfd
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang++
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang++ -target x86_64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-cpp b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-cpp
 new file mode 100755
-index 00000000000..d3b821c5f7f
+index 00000000000..1fe12659baf
 --- /dev/null
 +++ b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-cpp
 @@ -0,0 +1,2 @@
-+#!/bin/bash
++#!/bin/sh
 +xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang -target x86_64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator -E "$@"
 diff --git a/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-strip b/Platforms/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-strip
 new file mode 100755
@@ -4357,7 +4437,7 @@ index 1bb6a05dc11..49febd56a37 100755
  	none--*)
  		# None (no kernel, i.e. freestanding / bare metal),
 diff --git a/configure b/configure
-index 6f7ff1b04a3..a06f94bec6a 100755
+index 0462e573507..c941d091703 100755
 --- a/configure
 +++ b/configure
 @@ -994,6 +994,10 @@
@@ -4371,7 +4451,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  IPHONEOS_DEPLOYMENT_TARGET
  EXPORT_MACOSX_DEPLOYMENT_TARGET
  CONFIGURE_MACOSX_DEPLOYMENT_TARGET
-@@ -4163,6 +4167,15 @@
+@@ -4186,6 +4190,15 @@
  	*-apple-ios*)
  		ac_sys_system=iOS
  		;;
@@ -4387,7 +4467,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  	*-*-darwin*)
  		ac_sys_system=Darwin
  		;;
-@@ -4247,7 +4260,7 @@
+@@ -4270,7 +4283,7 @@
  # On cross-compile builds, configure will look for a host-specific compiler by
  # prepending the user-provided host triple to the required binary name.
  #
@@ -4396,7 +4476,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  # which isn't a binary that exists, and isn't very convenient, as it contains the
  # iOS version. As the default cross-compiler name won't exist, configure falls
  # back to gcc, which *definitely* won't work. We're providing wrapper scripts for
-@@ -4262,6 +4275,17 @@
+@@ -4285,6 +4298,17 @@
  		aarch64-apple-ios*-simulator) AR=arm64-apple-ios-simulator-ar ;;
  		aarch64-apple-ios*)           AR=arm64-apple-ios-ar ;;
  		x86_64-apple-ios*-simulator)  AR=x86_64-apple-ios-simulator-ar ;;
@@ -4414,7 +4494,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		*)
  	esac
  fi
-@@ -4270,6 +4294,17 @@
+@@ -4293,6 +4317,17 @@
  		aarch64-apple-ios*-simulator) CC=arm64-apple-ios-simulator-clang ;;
  		aarch64-apple-ios*)           CC=arm64-apple-ios-clang ;;
  		x86_64-apple-ios*-simulator)  CC=x86_64-apple-ios-simulator-clang ;;
@@ -4432,7 +4512,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		*)
  	esac
  fi
-@@ -4278,6 +4313,17 @@
+@@ -4301,6 +4336,17 @@
  		aarch64-apple-ios*-simulator) CPP=arm64-apple-ios-simulator-cpp ;;
  		aarch64-apple-ios*)           CPP=arm64-apple-ios-cpp ;;
  		x86_64-apple-ios*-simulator)  CPP=x86_64-apple-ios-simulator-cpp ;;
@@ -4450,7 +4530,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		*)
  	esac
  fi
-@@ -4286,6 +4332,17 @@
+@@ -4309,6 +4355,17 @@
  		aarch64-apple-ios*-simulator) CXX=arm64-apple-ios-simulator-clang++ ;;
  		aarch64-apple-ios*)           CXX=arm64-apple-ios-clang++ ;;
  		x86_64-apple-ios*-simulator)  CXX=x86_64-apple-ios-simulator-clang++ ;;
@@ -4468,7 +4548,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		*)
  	esac
  fi
-@@ -4408,8 +4465,11 @@
+@@ -4431,8 +4488,11 @@
  	case $enableval in
  	yes)
  		case $ac_sys_system in
@@ -4482,7 +4562,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  			*) as_fn_error $? "Unknown platform for framework build" "$LINENO" 5
  		esac
  	esac
-@@ -4418,6 +4478,9 @@
+@@ -4441,6 +4501,9 @@
  	no)
  		case $ac_sys_system in
  			iOS) as_fn_error $? "iOS builds must use --enable-framework" "$LINENO" 5 ;;
@@ -4492,7 +4572,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  			*)
  				PYTHONFRAMEWORK=
  				PYTHONFRAMEWORKDIR=no-framework
-@@ -4524,6 +4587,51 @@
+@@ -4547,6 +4610,51 @@
  
  				ac_config_files="$ac_config_files Platforms/Apple/iOS/Resources/Info.plist"
  
@@ -4544,7 +4624,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  				;;
  			*)
  				as_fn_error $? "Unknown platform for framework build" "$LINENO" 5
-@@ -4535,6 +4643,9 @@
+@@ -4558,6 +4666,9 @@
    e)
  	case $ac_sys_system in
  		iOS) as_fn_error $? "iOS builds must use --enable-framework" "$LINENO" 5 ;;
@@ -4554,7 +4634,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		*)
  			PYTHONFRAMEWORK=
  			PYTHONFRAMEWORKDIR=no-framework
-@@ -4589,8 +4700,8 @@
+@@ -4612,8 +4723,8 @@
      case "$withval" in
      yes)
        case $ac_sys_system in
@@ -4565,7 +4645,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
            APP_STORE_COMPLIANCE_PATCH="Mac/Resources/app-store-compliance.patch"
            ;;
          *) as_fn_error $? "no default app store compliance patch available for $ac_sys_system" "$LINENO" 5 ;;
-@@ -4608,8 +4719,8 @@
+@@ -4631,8 +4742,8 @@
  else case e in #(
    e)
      case $ac_sys_system in
@@ -4576,7 +4656,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
          APP_STORE_COMPLIANCE_PATCH="Mac/Resources/app-store-compliance.patch"
          { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: applying default app store compliance patch" >&5
  printf "%s\n" "applying default app store compliance patch" >&6; }
-@@ -4627,6 +4738,8 @@
+@@ -4650,6 +4761,8 @@
  
  
  
@@ -4585,7 +4665,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
  if test "$cross_compiling" = yes; then
  	case "$host" in
-@@ -4667,6 +4780,78 @@
+@@ -4690,6 +4803,78 @@
  				;;
  		esac
  		;;
@@ -4664,7 +4744,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  	*-*-darwin*)
  		case "$host_cpu" in
  		arm*)
-@@ -4757,9 +4942,15 @@
+@@ -4780,9 +4965,15 @@
      define_xopen_source=no;;
    Darwin/[12][0-9].*)
      define_xopen_source=no;;
@@ -4681,7 +4761,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    # On QNX 6.3.2, defining _XOPEN_SOURCE prevents netdb.h from
    # defining NI_NUMERICHOST.
    QNX/6.3.2)
-@@ -4822,7 +5013,14 @@
+@@ -4845,7 +5036,14 @@
  CONFIGURE_MACOSX_DEPLOYMENT_TARGET=
  EXPORT_MACOSX_DEPLOYMENT_TARGET='#'
  
@@ -4697,7 +4777,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
  
  # checks for alternative programs
-@@ -4868,6 +5066,26 @@
+@@ -4891,6 +5089,26 @@
      as_fn_append CFLAGS " -mios-version-min=${IPHONEOS_DEPLOYMENT_TARGET}"
      as_fn_append LDFLAGS " -mios-version-min=${IPHONEOS_DEPLOYMENT_TARGET}"
     ;; #(
@@ -4724,7 +4804,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    *) :
       ;;
  esac
-@@ -7237,6 +7455,12 @@
+@@ -7260,6 +7478,12 @@
      MULTIARCH="" ;; #(
    iOS) :
      MULTIARCH="" ;; #(
@@ -4737,7 +4817,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    FreeBSD*) :
      MULTIARCH="" ;; #(
    *) :
-@@ -7257,7 +7481,7 @@
+@@ -7280,7 +7504,7 @@
  printf "%s\n" "$MULTIARCH" >&6; }
  
  case $ac_sys_system in #(
@@ -4746,7 +4826,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
      SOABI_PLATFORM=`echo "$PLATFORM_TRIPLET" | cut -d '-' -f2` ;; #(
    *) :
      SOABI_PLATFORM=$PLATFORM_TRIPLET
-@@ -7326,6 +7550,18 @@
+@@ -7349,6 +7573,18 @@
      PY_SUPPORT_TIER=3 ;; #(
      aarch64-apple-ios*/clang) :
      PY_SUPPORT_TIER=3 ;; #(
@@ -4765,7 +4845,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
      aarch64-*-linux-android/clang) :
      PY_SUPPORT_TIER=3 ;; #(
      x86_64-*-linux-android/clang) :
-@@ -7780,7 +8016,7 @@
+@@ -7803,7 +8039,7 @@
    case $ac_sys_system in
      Darwin)
        LDLIBRARY='$(PYTHONFRAMEWORKDIR)/Versions/$(VERSION)/$(PYTHONFRAMEWORK)';;
@@ -4774,7 +4854,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
        LDLIBRARY='$(PYTHONFRAMEWORKDIR)/$(PYTHONFRAMEWORK)';;
      *)
        as_fn_error $? "Unknown platform for framework build" "$LINENO" 5;;
-@@ -7846,7 +8082,7 @@
+@@ -7869,7 +8105,7 @@
        BLDLIBRARY='-L. -lpython$(LDVERSION)'
        RUNSHARED=DYLD_LIBRARY_PATH=`pwd`${DYLD_LIBRARY_PATH:+:${DYLD_LIBRARY_PATH}}
        ;;
@@ -4783,7 +4863,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
        LDLIBRARY='libpython$(LDVERSION).dylib'
        ;;
      AIX*)
-@@ -14226,7 +14462,7 @@
+@@ -14335,7 +14571,7 @@
  			BLDSHARED="$LDSHARED"
  		fi
  		;;
@@ -4792,7 +4872,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		LDSHARED='$(CC) -dynamiclib -F . -framework $(PYTHONFRAMEWORK)'
  		LDCXXSHARED='$(CXX) -dynamiclib -F . -framework $(PYTHONFRAMEWORK)'
  		BLDSHARED="$LDSHARED"
-@@ -14359,7 +14595,7 @@
+@@ -14468,7 +14704,7 @@
  	Linux-android*) LINKFORSHARED="-pie -Xlinker -export-dynamic";;
  	Linux*|GNU*) LINKFORSHARED="-Xlinker -export-dynamic";;
  	# -u libsys_s pulls in all symbols in libsys
@@ -4801,7 +4881,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  		LINKFORSHARED="$extra_undefs -framework CoreFoundation"
  
  		# Issue #18075: the default maximum stack size (8MBytes) is too
-@@ -14383,7 +14619,7 @@
+@@ -14492,7 +14728,7 @@
  				LINKFORSHARED="$LINKFORSHARED "'$(PYTHONFRAMEWORKDIR)/Versions/$(VERSION)/$(PYTHONFRAMEWORK)'
  			fi
  			LINKFORSHARED="$LINKFORSHARED"
@@ -4810,7 +4890,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  			LINKFORSHARED="-Wl,-stack_size,$stack_size $LINKFORSHARED "'$(PYTHONFRAMEWORKDIR)/$(PYTHONFRAMEWORK)'
  		fi
  		;;
-@@ -16212,7 +16448,7 @@
+@@ -16326,7 +16562,7 @@
  
              ctypes_malloc_closure=yes
       ;; #(
@@ -4819,7 +4899,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
        ctypes_malloc_closure=yes
       ;; #(
-@@ -20085,12 +20321,6 @@
+@@ -20199,12 +20435,6 @@
  then :
    printf "%s\n" "#define HAVE_DUP 1" >>confdefs.h
  
@@ -4832,7 +4912,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  fi
  ac_fn_c_check_func "$LINENO" "explicit_bzero" "ac_cv_func_explicit_bzero"
  if test "x$ac_cv_func_explicit_bzero" = xyes
-@@ -20151,18 +20381,6 @@
+@@ -20265,18 +20495,6 @@
  then :
    printf "%s\n" "#define HAVE_FEXECVE 1" >>confdefs.h
  
@@ -4851,7 +4931,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  fi
  ac_fn_c_check_func "$LINENO" "fpathconf" "ac_cv_func_fpathconf"
  if test "x$ac_cv_func_fpathconf" = xyes
-@@ -20595,24 +20813,6 @@
+@@ -20709,24 +20927,6 @@
  then :
    printf "%s\n" "#define HAVE_POSIX_OPENPT 1" >>confdefs.h
  
@@ -4876,7 +4956,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  fi
  ac_fn_c_check_func "$LINENO" "pread" "ac_cv_func_pread"
  if test "x$ac_cv_func_pread" = xyes
-@@ -20931,12 +21131,6 @@
+@@ -21045,12 +21245,6 @@
  then :
    printf "%s\n" "#define HAVE_SIGACTION 1" >>confdefs.h
  
@@ -4889,7 +4969,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  fi
  ac_fn_c_check_func "$LINENO" "sigfillset" "ac_cv_func_sigfillset"
  if test "x$ac_cv_func_sigfillset" = xyes
-@@ -21314,18 +21508,12 @@
+@@ -21501,18 +21695,12 @@
  
  fi
  
@@ -4911,7 +4991,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  if test "x$ac_cv_func_getentropy" = xyes
  then :
    printf "%s\n" "#define HAVE_GETENTROPY 1" >>confdefs.h
-@@ -21336,6 +21524,24 @@
+@@ -21523,6 +21711,24 @@
  then :
    printf "%s\n" "#define HAVE_GETGROUPS 1" >>confdefs.h
  
@@ -4936,7 +5016,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  fi
  ac_fn_c_check_func "$LINENO" "pipe2" "ac_cv_func_pipe2"
  if test "x$ac_cv_func_pipe2" = xyes
-@@ -21343,10 +21549,98 @@
+@@ -21530,10 +21736,98 @@
    printf "%s\n" "#define HAVE_PIPE2 1" >>confdefs.h
  
  fi
@@ -5038,7 +5118,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
  fi
  
-@@ -24806,7 +25100,8 @@
+@@ -24993,7 +25287,8 @@
   ;;
  esac
  # check for openpty, login_tty, and forkpty
@@ -5048,7 +5128,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
    for ac_func in openpty
  do :
-@@ -24920,7 +25215,7 @@
+@@ -25107,7 +25402,7 @@
  fi
  
  done
@@ -5057,7 +5137,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  printf %s "checking for library containing login_tty... " >&6; }
  if test ${ac_cv_search_login_tty+y}
  then :
-@@ -25103,6 +25398,7 @@
+@@ -25290,6 +25585,7 @@
  fi
  
  done
@@ -5065,7 +5145,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
  # check for long file support functions
  ac_fn_c_check_func "$LINENO" "fseek64" "ac_cv_func_fseek64"
-@@ -25368,10 +25664,10 @@
+@@ -25555,10 +25851,10 @@
  
  done
  
@@ -5078,7 +5158,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  then
  
    for ac_func in clock_settime
-@@ -25688,7 +25984,7 @@
+@@ -25875,7 +26171,7 @@
    e) if test "$cross_compiling" = yes
  then :
  
@@ -5087,7 +5167,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    ac_cv_buggy_getaddrinfo="no"
  elif test "${enable_ipv6+set}" = set; then
    ac_cv_buggy_getaddrinfo="no -- configured with --(en|dis)able-ipv6"
-@@ -27766,8 +28062,8 @@
+@@ -27953,8 +28249,8 @@
    LIBPYTHON="-lpython${VERSION}${ABIFLAGS}"
  fi
  
@@ -5098,7 +5178,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    MODULE_DEPS_SHARED="$MODULE_DEPS_SHARED \$(PYTHONFRAMEWORKDIR)/\$(PYTHONFRAMEWORK)"
  fi
  
-@@ -30887,7 +31183,7 @@
+@@ -31074,7 +31370,7 @@
  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for device files" >&5
  printf "%s\n" "$as_me: checking for device files" >&6;}
  
@@ -5107,7 +5187,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    ac_cv_file__dev_ptmx=no
    ac_cv_file__dev_ptc=no
  else
-@@ -31441,7 +31737,7 @@
+@@ -31628,7 +31924,7 @@
      with_ensurepip=no ;; #(
    WASI) :
      with_ensurepip=no ;; #(
@@ -5116,7 +5196,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
      with_ensurepip=no ;; #(
    *) :
      with_ensurepip=upgrade
-@@ -32391,6 +32687,9 @@
+@@ -32578,6 +32874,9 @@
    NetBSD*) _PYTHREAD_NAME_MAXLEN=15;; # gh-131268
    Darwin) _PYTHREAD_NAME_MAXLEN=63;;
    iOS) _PYTHREAD_NAME_MAXLEN=63;;
@@ -5126,7 +5206,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
    FreeBSD*) _PYTHREAD_NAME_MAXLEN=19;; # gh-131268
    OpenBSD*) _PYTHREAD_NAME_MAXLEN=23;; # gh-131268
    *) _PYTHREAD_NAME_MAXLEN=;;
-@@ -32422,7 +32721,7 @@
+@@ -32609,7 +32908,7 @@
   ;; #(
      Darwin) :
       ;; #(
@@ -5135,7 +5215,7 @@ index 6f7ff1b04a3..a06f94bec6a 100755
  
  
  
-@@ -36725,6 +37024,9 @@
+@@ -36912,6 +37211,9 @@
      "Mac/Resources/framework/Info.plist") CONFIG_FILES="$CONFIG_FILES Mac/Resources/framework/Info.plist" ;;
      "Mac/Resources/app/Info.plist") CONFIG_FILES="$CONFIG_FILES Mac/Resources/app/Info.plist" ;;
      "Platforms/Apple/iOS/Resources/Info.plist") CONFIG_FILES="$CONFIG_FILES Platforms/Apple/iOS/Resources/Info.plist" ;;
@@ -5146,10 +5226,10 @@ index 6f7ff1b04a3..a06f94bec6a 100755
      "Misc/python.pc") CONFIG_FILES="$CONFIG_FILES Misc/python.pc" ;;
      "Misc/python-embed.pc") CONFIG_FILES="$CONFIG_FILES Misc/python-embed.pc" ;;
 diff --git a/configure.ac b/configure.ac
-index 99238054b9a..bf7ff3d7bc4 100644
+index 5a6240e721b..d09583e60da 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -345,6 +345,15 @@
+@@ -361,6 +361,15 @@
  	*-apple-ios*)
  		ac_sys_system=iOS
  		;;
@@ -5165,7 +5245,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  	*-*-darwin*)
  		ac_sys_system=Darwin
  		;;
-@@ -423,7 +432,7 @@
+@@ -439,7 +448,7 @@
  # On cross-compile builds, configure will look for a host-specific compiler by
  # prepending the user-provided host triple to the required binary name.
  #
@@ -5174,7 +5254,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  # which isn't a binary that exists, and isn't very convenient, as it contains the
  # iOS version. As the default cross-compiler name won't exist, configure falls
  # back to gcc, which *definitely* won't work. We're providing wrapper scripts for
-@@ -438,6 +447,17 @@
+@@ -454,6 +463,17 @@
  		aarch64-apple-ios*-simulator) AR=arm64-apple-ios-simulator-ar ;;
  		aarch64-apple-ios*)           AR=arm64-apple-ios-ar ;;
  		x86_64-apple-ios*-simulator)  AR=x86_64-apple-ios-simulator-ar ;;
@@ -5192,7 +5272,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		*)
  	esac
  fi
-@@ -446,6 +466,17 @@
+@@ -462,6 +482,17 @@
  		aarch64-apple-ios*-simulator) CC=arm64-apple-ios-simulator-clang ;;
  		aarch64-apple-ios*)           CC=arm64-apple-ios-clang ;;
  		x86_64-apple-ios*-simulator)  CC=x86_64-apple-ios-simulator-clang ;;
@@ -5210,7 +5290,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		*)
  	esac
  fi
-@@ -454,6 +485,17 @@
+@@ -470,6 +501,17 @@
  		aarch64-apple-ios*-simulator) CPP=arm64-apple-ios-simulator-cpp ;;
  		aarch64-apple-ios*)           CPP=arm64-apple-ios-cpp ;;
  		x86_64-apple-ios*-simulator)  CPP=x86_64-apple-ios-simulator-cpp ;;
@@ -5228,7 +5308,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		*)
  	esac
  fi
-@@ -462,6 +504,17 @@
+@@ -478,6 +520,17 @@
  		aarch64-apple-ios*-simulator) CXX=arm64-apple-ios-simulator-clang++ ;;
  		aarch64-apple-ios*)           CXX=arm64-apple-ios-clang++ ;;
  		x86_64-apple-ios*-simulator)  CXX=x86_64-apple-ios-simulator-clang++ ;;
@@ -5246,7 +5326,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		*)
  	esac
  fi
-@@ -576,8 +629,11 @@
+@@ -592,8 +645,11 @@
  	case $enableval in
  	yes)
  		case $ac_sys_system in
@@ -5260,7 +5340,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  			*) AC_MSG_ERROR([Unknown platform for framework build])
  		esac
  	esac
-@@ -586,6 +642,9 @@
+@@ -602,6 +658,9 @@
  	no)
  		case $ac_sys_system in
  			iOS) AC_MSG_ERROR([iOS builds must use --enable-framework]) ;;
@@ -5270,7 +5350,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  			*)
  				PYTHONFRAMEWORK=
  				PYTHONFRAMEWORKDIR=no-framework
-@@ -688,6 +747,48 @@
+@@ -704,6 +763,48 @@
  
  				AC_CONFIG_FILES([Platforms/Apple/iOS/Resources/Info.plist])
  				;;
@@ -5319,7 +5399,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  			*)
  				AC_MSG_ERROR([Unknown platform for framework build])
  				;;
-@@ -696,6 +797,9 @@
+@@ -712,6 +813,9 @@
  	],[
  	case $ac_sys_system in
  		iOS) AC_MSG_ERROR([iOS builds must use --enable-framework]) ;;
@@ -5329,7 +5409,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		*)
  			PYTHONFRAMEWORK=
  			PYTHONFRAMEWORKDIR=no-framework
-@@ -748,8 +852,8 @@
+@@ -764,8 +868,8 @@
      case "$withval" in
      yes)
        case $ac_sys_system in
@@ -5340,7 +5420,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
            APP_STORE_COMPLIANCE_PATCH="Mac/Resources/app-store-compliance.patch"
            ;;
          *) AC_MSG_ERROR([no default app store compliance patch available for $ac_sys_system]) ;;
-@@ -763,8 +867,8 @@
+@@ -779,8 +883,8 @@
      esac
    ],[
      case $ac_sys_system in
@@ -5351,7 +5431,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
          APP_STORE_COMPLIANCE_PATCH="Mac/Resources/app-store-compliance.patch"
          AC_MSG_RESULT([applying default app store compliance patch])
          ;;
-@@ -777,6 +881,8 @@
+@@ -793,6 +897,8 @@
  ])
  AC_SUBST([APP_STORE_COMPLIANCE_PATCH])
  
@@ -5360,7 +5440,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  AC_SUBST([_PYTHON_HOST_PLATFORM])
  if test "$cross_compiling" = yes; then
  	case "$host" in
-@@ -815,6 +921,70 @@
+@@ -831,6 +937,70 @@
  				;;
  		esac
  		;;
@@ -5431,7 +5511,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  	*-*-darwin*)
  		case "$host_cpu" in
  		arm*)
-@@ -904,9 +1074,15 @@
+@@ -920,9 +1090,15 @@
      define_xopen_source=no;;
    Darwin/@<:@[12]@:>@@<:@0-9@:>@.*)
      define_xopen_source=no;;
@@ -5448,7 +5528,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    # On QNX 6.3.2, defining _XOPEN_SOURCE prevents netdb.h from
    # defining NI_NUMERICHOST.
    QNX/6.3.2)
-@@ -965,8 +1141,15 @@
+@@ -981,8 +1157,15 @@
  CONFIGURE_MACOSX_DEPLOYMENT_TARGET=
  EXPORT_MACOSX_DEPLOYMENT_TARGET='#'
  
@@ -5465,7 +5545,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  
  # checks for alternative programs
  
-@@ -1000,15 +1183,28 @@
+@@ -1016,15 +1199,28 @@
    ],
  )
  
@@ -5497,7 +5577,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    ],
  )
  
-@@ -1197,6 +1393,9 @@
+@@ -1213,6 +1409,9 @@
  AS_CASE([$ac_sys_system],
    [Darwin*], [MULTIARCH=""],
    [iOS], [MULTIARCH=""],
@@ -5507,7 +5587,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    [FreeBSD*], [MULTIARCH=""],
    [MULTIARCH=$($CC --print-multiarch 2>/dev/null)]
  )
-@@ -1218,7 +1417,7 @@
+@@ -1234,7 +1433,7 @@
  dnl use a single "fat" binary at runtime. SOABI_PLATFORM is the component of
  dnl the PLATFORM_TRIPLET that will be used in binary module extensions.
  AS_CASE([$ac_sys_system],
@@ -5516,7 +5596,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    [SOABI_PLATFORM=$PLATFORM_TRIPLET]
  )
  
-@@ -1257,16 +1456,22 @@
+@@ -1273,16 +1472,22 @@
    [wasm32-unknown-wasip1/clang],         [PY_SUPPORT_TIER=2], dnl WebAssembly System Interface preview1, clang
    [x86_64-*-linux-gnu/clang],            [PY_SUPPORT_TIER=2], dnl Linux on AMD64, any vendor, glibc, clang
  
@@ -5549,7 +5629,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  
    [PY_SUPPORT_TIER=0]
  )
-@@ -1585,7 +1790,7 @@
+@@ -1601,7 +1806,7 @@
    case $ac_sys_system in
      Darwin)
        LDLIBRARY='$(PYTHONFRAMEWORKDIR)/Versions/$(VERSION)/$(PYTHONFRAMEWORK)';;
@@ -5558,7 +5638,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
        LDLIBRARY='$(PYTHONFRAMEWORKDIR)/$(PYTHONFRAMEWORK)';;
      *)
        AC_MSG_ERROR([Unknown platform for framework build]);;
-@@ -1650,7 +1855,7 @@
+@@ -1666,7 +1871,7 @@
        BLDLIBRARY='-L. -lpython$(LDVERSION)'
        RUNSHARED=DYLD_LIBRARY_PATH=`pwd`${DYLD_LIBRARY_PATH:+:${DYLD_LIBRARY_PATH}}
        ;;
@@ -5567,7 +5647,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
        LDLIBRARY='libpython$(LDVERSION).dylib'
        ;;
      AIX*)
-@@ -3657,7 +3862,7 @@
+@@ -3699,7 +3904,7 @@
  			BLDSHARED="$LDSHARED"
  		fi
  		;;
@@ -5576,7 +5656,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		LDSHARED='$(CC) -dynamiclib -F . -framework $(PYTHONFRAMEWORK)'
  		LDCXXSHARED='$(CXX) -dynamiclib -F . -framework $(PYTHONFRAMEWORK)'
  		BLDSHARED="$LDSHARED"
-@@ -3781,7 +3986,7 @@
+@@ -3823,7 +4028,7 @@
  	Linux-android*) LINKFORSHARED="-pie -Xlinker -export-dynamic";;
  	Linux*|GNU*) LINKFORSHARED="-Xlinker -export-dynamic";;
  	# -u libsys_s pulls in all symbols in libsys
@@ -5585,7 +5665,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  		LINKFORSHARED="$extra_undefs -framework CoreFoundation"
  
  		# Issue #18075: the default maximum stack size (8MBytes) is too
-@@ -3805,7 +4010,7 @@
+@@ -3847,7 +4052,7 @@
  				LINKFORSHARED="$LINKFORSHARED "'$(PYTHONFRAMEWORKDIR)/Versions/$(VERSION)/$(PYTHONFRAMEWORK)'
  			fi
  			LINKFORSHARED="$LINKFORSHARED"
@@ -5594,7 +5674,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  			LINKFORSHARED="-Wl,-stack_size,$stack_size $LINKFORSHARED "'$(PYTHONFRAMEWORKDIR)/$(PYTHONFRAMEWORK)'
  		fi
  		;;
-@@ -4313,7 +4518,7 @@
+@@ -4360,7 +4565,7 @@
        dnl when do we need USING_APPLE_OS_LIBFFI?
        ctypes_malloc_closure=yes
      ],
@@ -5603,7 +5683,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
        ctypes_malloc_closure=yes
      ],
      [sunos5], [AS_VAR_APPEND([LIBFFI_LIBS], [" -mimpure-text"])]
-@@ -5492,9 +5697,9 @@
+@@ -5539,9 +5744,9 @@
  AC_CHECK_FUNCS([ \
    accept4 alarm bind_textdomain_codeset chmod chown clearenv \
    clock closefrom close_range confstr \
@@ -5615,7 +5695,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    gai_strerror getegid geteuid getgid getgrent getgrgid getgrgid_r \
    getgrnam_r getgrouplist gethostname getitimer getloadavg getlogin getlogin_r \
    getpeername getpgid getpid getppid getpriority _getpty \
-@@ -5502,8 +5707,7 @@
+@@ -5549,8 +5754,7 @@
    getspnam getuid getwd grantpt if_nameindex initgroups kill killpg lchown linkat \
    lockf lstat lutimes madvise mbrtowc memrchr mkdirat mkfifo mkfifoat \
    mknod mknodat mktime mmap mremap nice openat opendir pathconf pause pipe \
@@ -5625,7 +5705,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    pread preadv preadv2 process_vm_readv \
    pthread_cond_timedwait_relative_np pthread_condattr_setclock pthread_init \
    pthread_kill pthread_get_name_np pthread_getname_np pthread_set_name_np \
-@@ -5513,7 +5717,7 @@
+@@ -5560,7 +5764,7 @@
    sched_setparam sched_setscheduler sem_clockwait sem_getvalue sem_open \
    sem_timedwait sem_unlink sendfile setegid seteuid setgid sethostname \
    setitimer setlocale setpgid setpgrp setpriority setregid setresgid \
@@ -5634,7 +5714,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    sigfillset siginterrupt sigpending sigrelse sigtimedwait sigwait \
    sigwaitinfo snprintf splice strftime strlcpy strsignal symlinkat sync \
    sysconf sysctlbyname tcgetpgrp tcsetpgrp tempnam timegm times tmpfile \
-@@ -5539,12 +5743,34 @@
+@@ -5628,12 +5832,34 @@
    AC_CHECK_FUNCS([lchmod])
  fi
  
@@ -5672,7 +5752,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  fi
  
  AC_CHECK_DECL([dirfd],
-@@ -5873,20 +6099,22 @@
+@@ -5962,20 +6188,22 @@
                   @%:@include <sys/prctl.h>])]
  )
  # check for openpty, login_tty, and forkpty
@@ -5709,7 +5789,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  
  # check for long file support functions
  AC_CHECK_FUNCS([fseek64 fseeko fstatvfs ftell64 ftello statvfs])
-@@ -5925,10 +6153,10 @@
+@@ -6014,10 +6242,10 @@
      ])
  ])
  
@@ -5722,7 +5802,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
  then
    AC_CHECK_FUNCS([clock_settime], [], [
        AC_CHECK_LIB([rt], [clock_settime], [
-@@ -6086,7 +6314,7 @@
+@@ -6175,7 +6403,7 @@
  [ac_cv_buggy_getaddrinfo=no],
  [ac_cv_buggy_getaddrinfo=yes],
  [
@@ -5731,7 +5811,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    ac_cv_buggy_getaddrinfo="no"
  elif test "${enable_ipv6+set}" = set; then
    ac_cv_buggy_getaddrinfo="no -- configured with --(en|dis)able-ipv6"
-@@ -6690,8 +6918,8 @@
+@@ -6779,8 +7007,8 @@
    LIBPYTHON="-lpython${VERSION}${ABIFLAGS}"
  fi
  
@@ -5742,7 +5822,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    MODULE_DEPS_SHARED="$MODULE_DEPS_SHARED \$(PYTHONFRAMEWORKDIR)/\$(PYTHONFRAMEWORK)"
  fi
  
-@@ -7365,7 +7593,7 @@
+@@ -7454,7 +7682,7 @@
  dnl NOTE: Inform user how to proceed with files when cross compiling.
  dnl Some cross-compile builds are predictable; they won't ever
  dnl have /dev/ptmx or /dev/ptc, so we can set them explicitly.
@@ -5751,7 +5831,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    ac_cv_file__dev_ptmx=no
    ac_cv_file__dev_ptc=no
  else
-@@ -7694,7 +7922,7 @@
+@@ -7783,7 +8011,7 @@
        AS_CASE([$ac_sys_system],
          [Emscripten], [with_ensurepip=no],
          [WASI], [with_ensurepip=no],
@@ -5760,7 +5840,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
          [with_ensurepip=upgrade]
        )
      ])
-@@ -8082,6 +8310,9 @@
+@@ -8171,6 +8399,9 @@
    NetBSD*) _PYTHREAD_NAME_MAXLEN=15;; # gh-131268
    Darwin) _PYTHREAD_NAME_MAXLEN=63;;
    iOS) _PYTHREAD_NAME_MAXLEN=63;;
@@ -5770,7 +5850,7 @@ index 99238054b9a..bf7ff3d7bc4 100644
    FreeBSD*) _PYTHREAD_NAME_MAXLEN=19;; # gh-131268
    OpenBSD*) _PYTHREAD_NAME_MAXLEN=23;; # gh-131268
    *) _PYTHREAD_NAME_MAXLEN=;;
-@@ -8106,7 +8337,7 @@
+@@ -8195,7 +8426,7 @@
    [VxWorks*], [PY_STDLIB_MOD_SET_NA([_scproxy], [termios], [grp])],
    dnl The _scproxy module is available on macOS
    [Darwin], [],
