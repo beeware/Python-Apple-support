@@ -4644,7 +4644,7 @@ index 00000000000..478076e875c
 +]
 diff --git a/Platforms/Apple/__main__.py b/Platforms/Apple/__main__.py
 new file mode 100644
-index 00000000000..ce9b47610ac
+index 00000000000..ecd5a1c47a7
 --- /dev/null
 +++ b/Platforms/Apple/__main__.py
 @@ -0,0 +1,1154 @@
@@ -5008,10 +5008,10 @@ index 00000000000..ce9b47610ac
 +    for name_ver in [
 +        "BZip2-1.0.8-2",
 +        "libFFI-3.4.7-2",
-+        "OpenSSL-3.0.19-1",
++        "OpenSSL-3.5.10-1",
 +        "XZ-5.6.4-2",
 +        "mpdecimal-4.0.0-2",
-+        "zstd-1.5.7-1",
++        "zstd-1.6.0-1",
 +    ]:
 +        filename = f"{name_ver.lower()}-{apple_target(host)}.tar.gz"
 +        archive_path = download(
@@ -5804,10 +5804,10 @@ index 00000000000..ce9b47610ac
 +    main()
 diff --git a/Platforms/Apple/iOS/README.md b/Platforms/Apple/iOS/README.md
 new file mode 100644
-index 00000000000..faeeead1df0
+index 00000000000..f5f77450464
 --- /dev/null
 +++ b/Platforms/Apple/iOS/README.md
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,338 @@
 +# Python on iOS README
 +
 +**iOS support is [tier 3](https://peps.python.org/pep-0011/#tier-3).**
@@ -5817,9 +5817,8 @@ index 00000000000..faeeead1df0
 +
 +These instructions are only needed if you're planning to compile Python for iOS
 +yourself. Most users should *not* need to do this. If you're looking to
-+experiment with writing an iOS app in Python, tools such as [BeeWare's
-+Briefcase](https://briefcase.readthedocs.io) and [Kivy's
-+Buildozer](https://buildozer.readthedocs.io) will provide a much more
++experiment with writing an iOS app in Python, use one of the tools listed in
++[Using Python on iOS](https://docs.python.org/3/using/ios.html) for a much more
 +approachable user experience.
 +
 +## Compilers for building on iOS
@@ -6498,10 +6497,10 @@ index 00000000000..a20d476fa7b
 +</plist>
 diff --git a/Platforms/Apple/testbed/Python.xcframework/build/utils.sh b/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
 new file mode 100755
-index 00000000000..1d9a7921965
+index 00000000000..ddcc73b536c
 --- /dev/null
 +++ b/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,194 @@
 +# Utility methods for use in an Xcode project.
 +#
 +# An iOS XCframework cannot include any content other than the library binary
@@ -6519,7 +6518,8 @@ index 00000000000..1d9a7921965
 +# -----
 +#   set -e
 +#   source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
-+#   install_python Python.xcframework app app_packages
++#   install_python Python.xcframework app
++#   install_site_packages Python.xcframework app_packages
 +# -----
 +
 +# Copy the standard library from the XCframework into the app bundle.
@@ -6560,7 +6560,7 @@ index 00000000000..1d9a7921965
 +        fi
 +    elif [ "$EFFECTIVE_PLATFORM_NAME" = "-watchos" ]; then
 +        echo "Installing Python modules for watchOS Device"
-+        SLICE_FOLDER="watchos-arm64"
++        SLICE_FOLDER="watchos-arm64_32"
 +    else
 +        echo "Unsupported platform name $EFFECTIVE_PLATFORM_NAME"
 +        exit 1
@@ -6659,22 +6659,41 @@ index 00000000000..1d9a7921965
 +#
 +# Accepts 1 or more arguments:
 +# 1. The path, relative to the root of the Xcode project, where the Python
-+#    XCframework can be found. If the XCframework is in the root of the project,
-+# 2+. The path of a package, relative to the root of the packaged app, that contains
-+#     library content that should be processed for binary libraries.
++#    XCframework can be found.
++# 2+. The path of any package, relative to the root of the Xcode project, that contains
++#     user-space Python code that should be processed for binary libraries.
 +install_python() {
 +    PYTHON_XCFRAMEWORK_PATH=$1
 +    shift
 +
 +    install_stdlib "$PYTHON_XCFRAMEWORK_PATH"
-+    PYTHON_VER=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib" | grep -E "^python3\.\d+$")
-+    echo "Install Python $PYTHON_VER standard library extension modules..."
-+    process_dylibs "$PYTHON_XCFRAMEWORK_PATH" python/lib/$PYTHON_VER/lib-dynload
++    PYTHON_LIBDIR=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib" | grep -E "^python3\.\d+$")
++
++    echo "Install Python $PYTHON_LIBDIR standard library extension modules..."
++    process_dylibs "$PYTHON_XCFRAMEWORK_PATH" python/lib/$PYTHON_LIBDIR/lib-dynload
 +
 +    for package_path in "$@"; do
 +        echo "Installing $package_path extension modules ..."
 +        process_dylibs "$PYTHON_XCFRAMEWORK_PATH" "$package_path"
 +    done
++}
++
++# The entry point for post-processing the site packages for a Python XCframework.
++#
++# Accepts 2 arguments:
++# 1. The path, relative to the root of the Xcode project, where the Python
++#    XCframework can be found.
++# 2. The path, relative to the root of the Xcode project, that contains
++#    the site-packages content for the app.
++install_site_packages() {
++    PYTHON_XCFRAMEWORK_PATH=$1
++    APP_PACKAGES_PATH=$2
++    PYTHON_LIBDIR=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib" | grep -E "^python3\.\d+[a-z]*$")
++
++    echo "Install Python $PYTHON_LIBDIR site-packages extension modules..."
++    rm -rf "$CODESIGNING_FOLDER_PATH/python/lib/$PYTHON_LIBDIR/site-packages"
++    mv "$CODESIGNING_FOLDER_PATH/$APP_PACKAGES_PATH" "$CODESIGNING_FOLDER_PATH/python/lib/$PYTHON_LIBDIR/site-packages"
++    process_dylibs "$PYTHON_XCFRAMEWORK_PATH" python/lib/$PYTHON_LIBDIR/site-packages
 +}
 diff --git a/Platforms/Apple/testbed/Python.xcframework/build/watchOS-dylib-Info-template.plist b/Platforms/Apple/testbed/Python.xcframework/build/watchOS-dylib-Info-template.plist
 new file mode 100644
@@ -6816,10 +6835,10 @@ index 00000000000..4cf00dd0f9d
 +process handle SIGXFSZ -n true -p true -s false
 diff --git a/Platforms/Apple/testbed/TestbedTests/TestbedTests.m b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 new file mode 100644
-index 00000000000..cc0d9224042
+index 00000000000..6f1e1d79a91
 --- /dev/null
 +++ b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,141 @@
 +#import <XCTest/XCTest.h>
 +#import <Python/Python.h>
 +
@@ -6833,17 +6852,9 @@ index 00000000000..cc0d9224042
 +- (void)testPython {
 +    const char **argv;
 +    int exit_code;
-+    int failed;
 +    PyStatus status;
 +    PyPreConfig preconfig;
 +    PyConfig config;
-+    PyObject *app_packages_path;
-+    PyObject *method_args;
-+    PyObject *result;
-+    PyObject *site_module;
-+    PyObject *site_addsitedir_attr;
-+    PyObject *sys_module;
-+    PyObject *sys_path_attr;
 +    NSArray *test_args;
 +    NSString *python_home;
 +    NSString *path;
@@ -6935,6 +6946,16 @@ index 00000000000..cc0d9224042
 +        return;
 +    }
 +
++    path = [NSString stringWithFormat:@"%@/app", resourcePath, nil];
++    NSLog(@"App path: %@", path);
++    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
++    status = PyWideStringList_Insert(&config.module_search_paths, 0, wtmp_str);
++    if (PyStatus_Exception(status)) {
++        XCTFail(@"Unable to add app to sys.path");
++        return;
++    }
++    PyMem_RawFree(wtmp_str);
++
 +    NSLog(@"Initializing Python runtime...");
 +    status = Py_InitializeFromConfig(&config);
 +    if (PyStatus_Exception(status)) {
@@ -6942,65 +6963,6 @@ index 00000000000..cc0d9224042
 +        PyConfig_Clear(&config);
 +        return;
 +    }
-+
-+    // Add app_packages as a site directory. This both adds to sys.path,
-+    // and ensures that any .pth files in that directory will be executed.
-+    site_module = PyImport_ImportModule("site");
-+    if (site_module == NULL) {
-+        XCTFail(@"Could not import site module");
-+        return;
-+    }
-+
-+    site_addsitedir_attr = PyObject_GetAttrString(site_module, "addsitedir");
-+    if (site_addsitedir_attr == NULL || !PyCallable_Check(site_addsitedir_attr)) {
-+        XCTFail(@"Could not access site.addsitedir");
-+        return;
-+    }
-+
-+    path = [NSString stringWithFormat:@"%@/app_packages", resourcePath, nil];
-+    NSLog(@"App packages path: %@", path);
-+    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
-+    app_packages_path = PyUnicode_FromWideChar(wtmp_str, wcslen(wtmp_str));
-+    if (app_packages_path == NULL) {
-+        XCTFail(@"Could not convert app_packages path to unicode");
-+        return;
-+    }
-+    PyMem_RawFree(wtmp_str);
-+
-+    method_args = Py_BuildValue("(O)", app_packages_path);
-+    if (method_args == NULL) {
-+        XCTFail(@"Could not create arguments for site.addsitedir");
-+        return;
-+    }
-+
-+    result = PyObject_CallObject(site_addsitedir_attr, method_args);
-+    if (result == NULL) {
-+        XCTFail(@"Could not add app_packages directory using site.addsitedir");
-+        return;
-+    }
-+
-+    // Add test code to sys.path
-+    sys_module = PyImport_ImportModule("sys");
-+    if (sys_module == NULL) {
-+        XCTFail(@"Could not import sys module");
-+        return;
-+    }
-+
-+    sys_path_attr = PyObject_GetAttrString(sys_module, "path");
-+    if (sys_path_attr == NULL) {
-+        XCTFail(@"Could not access sys.path");
-+        return;
-+    }
-+
-+    path = [NSString stringWithFormat:@"%@/app", resourcePath, nil];
-+    NSLog(@"App path: %@", path);
-+    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
-+    failed = PyList_Insert(sys_path_attr, 0, PyUnicode_FromString([path UTF8String]));
-+    if (failed) {
-+        XCTFail(@"Unable to add app to sys.path");
-+        return;
-+    }
-+    PyMem_RawFree(wtmp_str);
 +
 +    // Ensure the working directory is the app folder.
 +    chdir([path UTF8String]);
@@ -7020,10 +6982,10 @@ index 00000000000..cc0d9224042
 +@end
 diff --git a/Platforms/Apple/testbed/__main__.py b/Platforms/Apple/testbed/__main__.py
 new file mode 100644
-index 00000000000..f90ab939c5b
+index 00000000000..1061950c57c
 --- /dev/null
 +++ b/Platforms/Apple/testbed/__main__.py
-@@ -0,0 +1,493 @@
+@@ -0,0 +1,494 @@
 +import argparse
 +import json
 +import os
@@ -7233,6 +7195,7 @@ index 00000000000..f90ab939c5b
 +        "__main__.py",
 +        "TestbedTests",
 +        "Testbed.lldbinit",
++        "prepare_python_code.sh",
 +        f"{platform}Testbed",
 +        f"{platform}Testbed.xcodeproj",
 +        f"{platform}Testbed.xctestplan",
@@ -7519,10 +7482,10 @@ index 00000000000..f90ab939c5b
 +    main()
 diff --git a/Platforms/Apple/testbed/iOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/iOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
-index 00000000000..b15a72f3ad9
+index 00000000000..8be63232bba
 --- /dev/null
 +++ b/Platforms/Apple/testbed/iOSTestbed.xcodeproj/project.pbxproj
-@@ -0,0 +1,534 @@
+@@ -0,0 +1,536 @@
 +// !$*UTF8*$!
 +{
 +	archiveVersion = 1;
@@ -7574,6 +7537,7 @@ index 00000000000..b15a72f3ad9
 +/* End PBXCopyFilesBuildPhase section */
 +
 +/* Begin PBXFileReference section */
++		60214C9030AD4273006FA640 /* prepare_python_code.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = prepare_python_code.sh; sourceTree = "<group>"; };
 +		607A66122B0EFA380010BFC8 /* iOSTestbed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iOSTestbed.app; sourceTree = BUILT_PRODUCTS_DIR; };
 +		607A662D2B0EFA3A0010BFC8 /* iOSTestbedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iOSTestbedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 +		607A664A2B0EFB310010BFC8 /* Python.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Python.xcframework; sourceTree = "<group>"; };
@@ -7635,6 +7599,7 @@ index 00000000000..b15a72f3ad9
 +			children = (
 +				60FE0EFB2E56BB6D00524F87 /* iOSTestbed.xctestplan */,
 +				607A664A2B0EFB310010BFC8 /* Python.xcframework */,
++				60214C9030AD4273006FA640 /* prepare_python_code.sh */,
 +				607A66142B0EFA380010BFC8 /* iOSTestbed */,
 +				607A66302B0EFA3A0010BFC8 /* TestbedTests */,
 +				607A66132B0EFA380010BFC8 /* Products */,
@@ -7775,7 +7740,7 @@ index 00000000000..b15a72f3ad9
 +			);
 +			runOnlyForDeploymentPostprocessing = 0;
 +			shellPath = /bin/sh;
-+			shellScript = "set -e\nsource \"$PROJECT_DIR/Python.xcframework/build/utils.sh\"\ninstall_python Python.xcframework app app_packages\n";
++			shellScript = "set -e\nsource \"$PROJECT_DIR/prepare_python_code.sh\"\n";
 +			showEnvVarsInLog = 0;
 +		};
 +/* End PBXShellScriptBuildPhase section */
@@ -8483,6 +8448,17 @@ index 00000000000..e32bd78c9b4
 +        return UIApplicationMain(argc, argv, nil, appDelegateClassName);
 +    }
 +}
+diff --git a/Platforms/Apple/testbed/prepare_python_code.sh b/Platforms/Apple/testbed/prepare_python_code.sh
+new file mode 100644
+index 00000000000..69238fab510
+--- /dev/null
++++ b/Platforms/Apple/testbed/prepare_python_code.sh
+@@ -0,0 +1,5 @@
++#!/bin/sh
++set -e
++source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
++install_python "Python.xcframework" app
++install_site_packages "Python.xcframework" app_packages
 diff --git a/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
 index 00000000000..e63359e6cc4
