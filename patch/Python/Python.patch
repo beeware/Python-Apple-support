@@ -926,716 +926,9 @@ index 00000000000..f5d74fdb6af
 +    "W",       # pycodestyle
 +    "YTT",     # flake8-2020
 +]
-diff --git a/Platforms/Apple/Apple/tvOS/README.rst b/Platforms/Apple/Apple/tvOS/README.rst
-new file mode 100644
-index 00000000000..1f793252caf
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/README.rst
-@@ -0,0 +1,108 @@
-+=====================
-+Python on tvOS README
-+=====================
-+
-+:Authors:
-+    Russell Keith-Magee (2023-11)
-+
-+This document provides a quick overview of some tvOS specific features in the
-+Python distribution.
-+
-+Compilers for building on tvOS
-+==============================
-+
-+Building for tvOS requires the use of Apple's Xcode tooling. It is strongly
-+recommended that you use the most recent stable release of Xcode, on the
-+most recently released macOS.
-+
-+tvOS specific arguments to configure
-+===================================
-+
-+* ``--enable-framework[=DIR]``
-+
-+  This argument specifies the location where the Python.framework will
-+  be installed.
-+
-+* ``--with-framework-name=NAME``
-+
-+  Specify the name for the python framework, defaults to ``Python``.
-+
-+
-+Building and using Python on tvOS
-+=================================
-+
-+ABIs and Architectures
-+----------------------
-+
-+tvOS apps can be deployed on physical devices, and on the tvOS simulator.
-+Although the API used on these devices is identical, the ABI is different - you
-+need to link against different libraries for an tvOS device build
-+(``appletvos``) or an tvOS simulator build (``appletvsimulator``). Apple uses
-+the XCframework format to allow specifying a single dependency that supports
-+multiple ABIs. An XCframework is a wrapper around multiple ABI-specific
-+frameworks.
-+
-+tvOS can also support different CPU architectures within each ABI. At present,
-+there is only a single support ed architecture on physical devices - ARM64.
-+However, the *simulator* supports 2 architectures - ARM64 (for running on Apple
-+Silicon machines), and x86_64 (for running on older Intel-based machines.)
-+
-+To support multiple CPU architectures on a single platform, Apple uses a "fat
-+binary" format - a single physical file that contains support for multiple
-+architectures.
-+
-+How do I build Python for tvOS?
-+-------------------------------
-+
-+The Python build system will build a ``Python.framework`` that supports a
-+*single* ABI with a *single* architecture. If you want to use Python in an tvOS
-+project, you need to:
-+
-+1. Produce multiple ``Python.framework`` builds, one for each ABI and architecture;
-+2. Merge the binaries for each architecture on a given ABI into a single "fat" binary;
-+3. Merge the "fat" frameworks for each ABI into a single XCframework.
-+
-+tvOS builds of Python *must* be constructed as framework builds. To support this,
-+you must provide the ``--enable-framework`` flag when configuring the build.
-+
-+The build also requires the use of cross-compilation. The commands for building
-+Python for tvOS will look somethign like::
-+
-+  $ ./configure \
-+        --enable-framework=/path/to/install \
-+        --host=aarch64-apple-tvos \
-+        --build=aarch64-apple-darwin \
-+        --with-build-python=/path/to/python.exe
-+  $ make
-+  $ make install
-+
-+In this invocation:
-+
-+* ``/path/to/install`` is the location where the final Python.framework will be
-+  output.
-+
-+* ``--host`` is the architecture and ABI that you want to build, in GNU compiler
-+  triple format. This will be one of:
-+
-+  - ``aarch64-apple-tvos`` for ARM64 tvOS devices.
-+  - ``aarch64-apple-tvos-simulator`` for the tvOS simulator running on Apple
-+    Silicon devices.
-+  - ``x86_64-apple-tvos-simulator`` for the tvOS simulator running on Intel
-+    devices.
-+
-+* ``--build`` is the GNU compiler triple for the machine that will be running
-+  the compiler. This is one of:
-+
-+  - ``aarch64-apple-darwin`` for Apple Silicon devices.
-+  - ``x86_64-apple-darwin`` for Intel devices.
-+
-+* ``/path/to/python.exe`` is the path to a Python binary on the machine that
-+  will be running the compiler. This is needed because the Python compilation
-+  process involves running some Python code. On a normal desktop build of
-+  Python, you can compile a python interpreter and then use that interpreter to
-+  run Python code. However, the binaries produced for tvOS won't run on macOS, so
-+  you need to provide an external Python interpreter. This interpreter must be
-+  the version as the Python that is being compiled.
-+
-+Using a framework-based Python on tvOS
-+======================================
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/Info.plist.in b/Platforms/Apple/Apple/tvOS/Resources/Info.plist.in
-new file mode 100644
-index 00000000000..ab3050804b8
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/Info.plist.in
-@@ -0,0 +1,34 @@
-+<?xml version="1.0" encoding="UTF-8"?>
-+<!DOCTYPE plist SYSTEM "file://localhost/System/Library/DTDs/PropertyList.dtd">
-+<plist version="0.9">
-+<dict>
-+	<key>CFBundleDevelopmentRegion</key>
-+	<string>en</string>
-+	<key>CFBundleExecutable</key>
-+	<string>Python</string>
-+	<key>CFBundleGetInfoString</key>
-+	<string>Python Runtime and Library</string>
-+	<key>CFBundleIdentifier</key>
-+	<string>@PYTHONFRAMEWORKIDENTIFIER@</string>
-+	<key>CFBundleInfoDictionaryVersion</key>
-+	<string>6.0</string>
-+	<key>CFBundleName</key>
-+	<string>Python</string>
-+	<key>CFBundlePackageType</key>
-+	<string>FMWK</string>
-+	<key>CFBundleShortVersionString</key>
-+	<string>%VERSION%</string>
-+	<key>CFBundleLongVersionString</key>
-+	<string>%VERSION%, (c) 2001-2024 Python Software Foundation.</string>
-+	<key>CFBundleSignature</key>
-+	<string>????</string>
-+	<key>CFBundleVersion</key>
-+	<string>1</string>
-+	<key>CFBundleSupportedPlatforms</key>
-+	<array>
-+		<string>tvOS</string>
-+	</array>
-+	<key>MinimumOSVersion</key>
-+	<string>@TVOS_DEPLOYMENT_TARGET@</string>
-+</dict>
-+</plist>
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-ar b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-ar
-new file mode 100755
-index 00000000000..e302748a13c
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvos${TVOS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang
-new file mode 100755
-index 00000000000..7fb6d3d901c
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvos${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET} "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang++
-new file mode 100755
-index 00000000000..33bfb1367c3
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvos${TVOS_SDK_VERSION} clang++ -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET} "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-cpp b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-cpp
-new file mode 100755
-index 00000000000..641c1bc8d18
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvos${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET} -E "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-ar b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-ar
-new file mode 100755
-index 00000000000..87ef5015aae
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang
-new file mode 100755
-index 00000000000..c8719cb0318
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang++
-new file mode 100755
-index 00000000000..e3f0e720f7f
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang++ -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-cpp b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-cpp
-new file mode 100755
-index 00000000000..f9a37b72a61
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target arm64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator -E "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-strip b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-strip
-new file mode 100755
-index 00000000000..a8cce95233e
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-simulator-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} strip -arch arm64 "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-strip b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-strip
-new file mode 100755
-index 00000000000..ee1d2b95ff1
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/arm64-apple-tvos-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk iphoneos${TVOS_SDK_VERSION} strip -arch arm64 "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-ar b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-ar
-new file mode 100755
-index 00000000000..87ef5015aae
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang
-new file mode 100755
-index 00000000000..ea0cc26cbd9
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target x86_64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang++ b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang++
-new file mode 100755
-index 00000000000..f18f3603169
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang++ -target x86_64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-cpp b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-cpp
-new file mode 100755
-index 00000000000..b98054d1ce2
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} clang -target x86_64-apple-tvos${TVOS_DEPLOYMENT_TARGET}-simulator -E "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-strip b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-strip
-new file mode 100755
-index 00000000000..f6a884b4aef
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/bin/x86_64-apple-tvos-simulator-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk appletvsimulator${TVOS_SDK_VERSION} strip -arch x86_64 "$@"
-diff --git a/Platforms/Apple/Apple/tvOS/Resources/pyconfig.h b/Platforms/Apple/Apple/tvOS/Resources/pyconfig.h
-new file mode 100644
-index 00000000000..4acff2c6051
---- /dev/null
-+++ b/Platforms/Apple/Apple/tvOS/Resources/pyconfig.h
-@@ -0,0 +1,7 @@
-+#ifdef __arm64__
-+#include "pyconfig-arm64.h"
-+#endif
-+
-+#ifdef __x86_64__
-+#include "pyconfig-x86_64.h"
-+#endif
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/Info.plist.in b/Platforms/Apple/Apple/visionOS/Resources/Info.plist.in
-new file mode 100644
-index 00000000000..2679440da67
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/Info.plist.in
-@@ -0,0 +1,34 @@
-+<?xml version="1.0" encoding="UTF-8"?>
-+<!DOCTYPE plist SYSTEM "file://localhost/System/Library/DTDs/PropertyList.dtd">
-+<plist version="0.9">
-+<dict>
-+	<key>CFBundleDevelopmentRegion</key>
-+	<string>en</string>
-+	<key>CFBundleExecutable</key>
-+	<string>Python</string>
-+	<key>CFBundleGetInfoString</key>
-+	<string>Python Runtime and Library</string>
-+	<key>CFBundleIdentifier</key>
-+	<string>@PYTHONFRAMEWORKIDENTIFIER@</string>
-+	<key>CFBundleInfoDictionaryVersion</key>
-+	<string>6.0</string>
-+	<key>CFBundleName</key>
-+	<string>Python</string>
-+	<key>CFBundlePackageType</key>
-+	<string>FMWK</string>
-+	<key>CFBundleShortVersionString</key>
-+	<string>%VERSION%</string>
-+	<key>CFBundleLongVersionString</key>
-+	<string>%VERSION%, (c) 2001-2023 Python Software Foundation.</string>
-+	<key>CFBundleSignature</key>
-+	<string>????</string>
-+	<key>CFBundleVersion</key>
-+	<string>%VERSION%</string>
-+	<key>CFBundleSupportedPlatforms</key>
-+	<array>
-+		<string>XROS</string>
-+	</array>
-+	<key>MinimumOSVersion</key>
-+	<string>@XROS_DEPLOYMENT_TARGET@</string>
-+</dict>
-+</plist>
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-ar b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-ar
-new file mode 100755
-index 00000000000..9fd78a205f3
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xros${XROS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-clang b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-clang
-new file mode 100755
-index 00000000000..9a1a757cbd0
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xros${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET} "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-clang++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-clang++
-new file mode 100755
-index 00000000000..f64fcfc11cd
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xros${XROS_SDK_VERSION} clang++ -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET} "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-cpp b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-cpp
-new file mode 100755
-index 00000000000..d6492eff052
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xros${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET} -E "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-ar b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-ar
-new file mode 100755
-index 00000000000..b202330fb5d
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xrsimulator${XROS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang
-new file mode 100755
-index 00000000000..87b0aba0751
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xrsimulator${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang++
-new file mode 100755
-index 00000000000..c89d48f1cb8
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xrsimulator${XROS_SDK_VERSION} clang++ -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-cpp b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-cpp
-new file mode 100755
-index 00000000000..ee11e018ae0
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk xrsimulator${XROS_SDK_VERSION} clang -target arm64-apple-xros${XROS_DEPLOYMENT_TARGET}-simulator -E "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-strip b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-strip
-new file mode 100644
-index 00000000000..376aff61a23
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-simulator-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk xrsimulator${XROS_SDK_VERSION} strip -arch arm64 "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-strip b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-strip
-new file mode 100644
-index 00000000000..2de3ba5d31c
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/bin/arm64-apple-xros-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk xros${XROS_SDK_VERSION} strip -arch arm64 "$@"
-diff --git a/Platforms/Apple/Apple/visionOS/Resources/pyconfig.h b/Platforms/Apple/Apple/visionOS/Resources/pyconfig.h
-new file mode 100644
-index 00000000000..2a433078400
---- /dev/null
-+++ b/Platforms/Apple/Apple/visionOS/Resources/pyconfig.h
-@@ -0,0 +1,3 @@
-+#ifdef __arm64__
-+#include "pyconfig-arm64.h"
-+#endif
-diff --git a/Platforms/Apple/Apple/watchOS/README.rst b/Platforms/Apple/Apple/watchOS/README.rst
-new file mode 100644
-index 00000000000..35221478452
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/README.rst
-@@ -0,0 +1,108 @@
-+========================
-+Python on watchOS README
-+========================
-+
-+:Authors:
-+    Russell Keith-Magee (2023-11)
-+
-+This document provides a quick overview of some watchOS specific features in the
-+Python distribution.
-+
-+Compilers for building on watchOS
-+=================================
-+
-+Building for watchOS requires the use of Apple's Xcode tooling. It is strongly
-+recommended that you use the most recent stable release of Xcode, on the
-+most recently released macOS.
-+
-+watchOS specific arguments to configure
-+=======================================
-+
-+* ``--enable-framework[=DIR]``
-+
-+  This argument specifies the location where the Python.framework will
-+  be installed.
-+
-+* ``--with-framework-name=NAME``
-+
-+  Specify the name for the python framework, defaults to ``Python``.
-+
-+
-+Building and using Python on watchOS
-+====================================
-+
-+ABIs and Architectures
-+----------------------
-+
-+watchOS apps can be deployed on physical devices, and on the watchOS simulator.
-+Although the API used on these devices is identical, the ABI is different - you
-+need to link against different libraries for an watchOS device build
-+(``watchos``) or an watchOS simulator build (``watchsimulator``). Apple uses the
-+XCframework format to allow specifying a single dependency that supports
-+multiple ABIs. An XCframework is a wrapper around multiple ABI-specific
-+frameworks.
-+
-+watchOS can also support different CPU architectures within each ABI. At present,
-+there is only a single support ed architecture on physical devices - ARM64.
-+However, the *simulator* supports 2 architectures - ARM64 (for running on Apple
-+Silicon machines), and x86_64 (for running on older Intel-based machines.)
-+
-+To support multiple CPU architectures on a single platform, Apple uses a "fat
-+binary" format - a single physical file that contains support for multiple
-+architectures.
-+
-+How do I build Python for watchOS?
-+-------------------------------
-+
-+The Python build system will build a ``Python.framework`` that supports a
-+*single* ABI with a *single* architecture. If you want to use Python in an watchOS
-+project, you need to:
-+
-+1. Produce multiple ``Python.framework`` builds, one for each ABI and architecture;
-+2. Merge the binaries for each architecture on a given ABI into a single "fat" binary;
-+3. Merge the "fat" frameworks for each ABI into a single XCframework.
-+
-+watchOS builds of Python *must* be constructed as framework builds. To support this,
-+you must provide the ``--enable-framework`` flag when configuring the build.
-+
-+The build also requires the use of cross-compilation. The commands for building
-+Python for watchOS will look somethign like::
-+
-+  $ ./configure \
-+        --enable-framework=/path/to/install \
-+        --host=aarch64-apple-watchos \
-+        --build=aarch64-apple-darwin \
-+        --with-build-python=/path/to/python.exe
-+  $ make
-+  $ make install
-+
-+In this invocation:
-+
-+* ``/path/to/install`` is the location where the final Python.framework will be
-+  output.
-+
-+* ``--host`` is the architecture and ABI that you want to build, in GNU compiler
-+  triple format. This will be one of:
-+
-+  - ``arm64_32-apple-watchos`` for ARM64-32 watchOS devices.
-+  - ``aarch64-apple-watchos-simulator`` for the watchOS simulator running on Apple
-+    Silicon devices.
-+  - ``x86_64-apple-watchos-simulator`` for the watchOS simulator running on Intel
-+    devices.
-+
-+* ``--build`` is the GNU compiler triple for the machine that will be running
-+  the compiler. This is one of:
-+
-+  - ``aarch64-apple-darwin`` for Apple Silicon devices.
-+  - ``x86_64-apple-darwin`` for Intel devices.
-+
-+* ``/path/to/python.exe`` is the path to a Python binary on the machine that
-+  will be running the compiler. This is needed because the Python compilation
-+  process involves running some Python code. On a normal desktop build of
-+  Python, you can compile a python interpreter and then use that interpreter to
-+  run Python code. However, the binaries produced for watchOS won't run on macOS, so
-+  you need to provide an external Python interpreter. This interpreter must be
-+  the version as the Python that is being compiled.
-+
-+Using a framework-based Python on watchOS
-+======================================
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/Info.plist.in b/Platforms/Apple/Apple/watchOS/Resources/Info.plist.in
-new file mode 100644
-index 00000000000..e83ddfd2a43
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/Info.plist.in
-@@ -0,0 +1,34 @@
-+<?xml version="1.0" encoding="UTF-8"?>
-+<!DOCTYPE plist SYSTEM "file://localhost/System/Library/DTDs/PropertyList.dtd">
-+<plist version="0.9">
-+<dict>
-+	<key>CFBundleDevelopmentRegion</key>
-+	<string>en</string>
-+	<key>CFBundleExecutable</key>
-+	<string>Python</string>
-+	<key>CFBundleGetInfoString</key>
-+	<string>Python Runtime and Library</string>
-+	<key>CFBundleIdentifier</key>
-+	<string>@PYTHONFRAMEWORKIDENTIFIER@</string>
-+	<key>CFBundleInfoDictionaryVersion</key>
-+	<string>6.0</string>
-+	<key>CFBundleName</key>
-+	<string>Python</string>
-+	<key>CFBundlePackageType</key>
-+	<string>FMWK</string>
-+	<key>CFBundleShortVersionString</key>
-+	<string>%VERSION%</string>
-+	<key>CFBundleLongVersionString</key>
-+	<string>%VERSION%, (c) 2001-2023 Python Software Foundation.</string>
-+	<key>CFBundleSignature</key>
-+	<string>????</string>
-+	<key>CFBundleVersion</key>
-+	<string>%VERSION%</string>
-+	<key>CFBundleSupportedPlatforms</key>
-+	<array>
-+		<string>watchOS</string>
-+	</array>
-+	<key>MinimumOSVersion</key>
-+	<string>@WATCHOS_DEPLOYMENT_TARGET@</string>
-+</dict>
-+</plist>
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-ar b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-ar
-new file mode 100755
-index 00000000000..dda2b211bd5
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang
-new file mode 100755
-index 00000000000..fe834d3efe4
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang -target arm64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang++
-new file mode 100755
-index 00000000000..757f3a26d8f
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang++ -target arm64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-cpp b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-cpp
-new file mode 100755
-index 00000000000..fdb57d9e010
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator clang -target arm64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator -E "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-strip b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-strip
-new file mode 100755
-index 00000000000..e28e3f7597a
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-simulator-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} strip -arch arm64 "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-strip b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-strip
-new file mode 100755
-index 00000000000..efe5a1260ad
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64-apple-watchos-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk watchos${WATCHOS_SDK_VERSION} strip -arch arm64 "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-ar b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-ar
-new file mode 100755
-index 00000000000..029f9a32073
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchos${WATCHOS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang
-new file mode 100755
-index 00000000000..285036d4010
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchos${WATCHOS_SDK_VERSION} clang -target arm64_32-apple-watchos${WATCHOS_DEPLOYMENT_TARGET} "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang++
-new file mode 100755
-index 00000000000..c8f60ebec51
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchos${WATCHOS_SDK_VERSION} clang++ -target arm64_32-apple-watchos${WATCHOS_DEPLOYMENT_TARGET} "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-cpp b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-cpp
-new file mode 100755
-index 00000000000..b411fc25aa4
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/arm64_32-apple-watchos-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchos${WATCHOS_SDK_VERSION} clang -target arm64_32-apple-watchos${WATCHOS_DEPLOYMENT_TARGET} -E "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-ar b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-ar
-new file mode 100755
-index 00000000000..dda2b211bd5
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-ar
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} ar "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang
-new file mode 100755
-index 00000000000..4776b9b5348
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang -target x86_64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang++ b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang++
-new file mode 100755
-index 00000000000..e9b0c5f4b87
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-clang++
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang++ -target x86_64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-cpp b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-cpp
-new file mode 100755
-index 00000000000..d3b821c5f7f
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-cpp
-@@ -0,0 +1,2 @@
-+#!/bin/bash
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} clang -target x86_64-apple-watchos${WATCHOS_DEPLOYMENT_TARGET}-simulator -E "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-strip b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-strip
-new file mode 100755
-index 00000000000..105c78281f9
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/bin/x86_64-apple-watchos-simulator-strip
-@@ -0,0 +1,2 @@
-+#!/bin/sh
-+xcrun --sdk watchsimulator${WATCHOS_SDK_VERSION} strip -arch x86_64 "$@"
-diff --git a/Platforms/Apple/Apple/watchOS/Resources/pyconfig.h b/Platforms/Apple/Apple/watchOS/Resources/pyconfig.h
-new file mode 100644
-index 00000000000..f842b987b2e
---- /dev/null
-+++ b/Platforms/Apple/Apple/watchOS/Resources/pyconfig.h
-@@ -0,0 +1,11 @@
-+#ifdef __arm64__
-+#  ifdef __LP64__
-+#include "pyconfig-arm64.h"
-+#  else
-+#include "pyconfig-arm64_32.h"
-+#  endif
-+#endif
-+
-+#ifdef __x86_64__
-+#include "pyconfig-x86_64.h"
-+#endif
 diff --git a/Platforms/Apple/__main__.py b/Platforms/Apple/__main__.py
 new file mode 100644
-index 00000000000..57d8a55e0ac
+index 00000000000..0a8517564eb
 --- /dev/null
 +++ b/Platforms/Apple/__main__.py
 @@ -0,0 +1,1176 @@
@@ -2016,10 +1309,10 @@ index 00000000000..57d8a55e0ac
 +    for name_ver in [
 +        "BZip2-1.0.8-2",
 +        "libFFI-3.4.7-2",
-+        "OpenSSL-3.5.9-1",
++        "OpenSSL-3.5.10-1",
 +        "XZ-5.6.4-2",
 +        "mpdecimal-4.0.0-2",
-+        "zstd-1.5.7-1",
++        "zstd-1.6.0-1",
 +    ]:
 +        filename = f"{name_ver.lower()}-{apple_target(host)}.tar.gz"
 +        archive_path = download(
@@ -2817,10 +2110,10 @@ index 00000000000..57d8a55e0ac
 +    main()
 diff --git a/Platforms/Apple/iOS/README.md b/Platforms/Apple/iOS/README.md
 new file mode 100644
-index 00000000000..71990a7aa0d
+index 00000000000..f5f77450464
 --- /dev/null
 +++ b/Platforms/Apple/iOS/README.md
-@@ -0,0 +1,350 @@
+@@ -0,0 +1,338 @@
 +# Python on iOS README
 +
 +**iOS support is [tier 3](https://peps.python.org/pep-0011/#tier-3).**
@@ -2830,9 +2123,8 @@ index 00000000000..71990a7aa0d
 +
 +These instructions are only needed if you're planning to compile Python for iOS
 +yourself. Most users should *not* need to do this. If you're looking to
-+experiment with writing an iOS app in Python, tools such as [BeeWare's
-+Briefcase](https://briefcase.readthedocs.io) and [Kivy's
-+Buildozer](https://buildozer.readthedocs.io) will provide a much more
++experiment with writing an iOS app in Python, use one of the tools listed in
++[Using Python on iOS](https://docs.python.org/3/using/ios.html) for a much more
 +approachable user experience.
 +
 +## Compilers for building on iOS
@@ -3046,17 +2338,6 @@ index 00000000000..71990a7aa0d
 +Once you have a built an XCframework, you can test that framework by running:
 +
 +  $ python Platforms/Apple test iOS
-+
-+This test will attempt to find an "SE-class" simulator (i.e., an iPhone SE, or
-+iPhone 16e, or similar), and run the test suite on the most recent version of
-+iOS that is available. You can specify a simulator using the `--simulator`
-+command line argument, providing the name of the simulator (e.g., `--simulator
-+'iPhone 16 Pro'`). You can also use this argument to control the OS version used
-+for testing; `--simulator 'iPhone 16 Pro,OS=18.2'` would attempt to run the
-+tests on an iPhone 16 Pro running iOS 18.2.
-+
-+If the test runner is executed on GitHub Actions, the `GITHUB_ACTIONS`
-+environment variable will be exposed to the iOS process at runtime.
 +
 +This test will attempt to find an "SE-class" simulator (i.e., an iPhone SE, or
 +iPhone 16e, or similar), and run the test suite on the most recent version of
@@ -3552,10 +2833,10 @@ index 00000000000..a20d476fa7b
 +</plist>
 diff --git a/Platforms/Apple/testbed/Python.xcframework/build/utils.sh b/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
 new file mode 100755
-index 00000000000..5598e6e1bcb
+index 00000000000..61e79335d0a
 --- /dev/null
 +++ b/Platforms/Apple/testbed/Python.xcframework/build/utils.sh
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,200 @@
 +# Utility methods for use in an Xcode project.
 +#
 +# An iOS XCframework cannot include any content other than the library binary
@@ -3573,7 +2854,8 @@ index 00000000000..5598e6e1bcb
 +# -----
 +#   set -e
 +#   source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
-+#   install_python Python.xcframework app app_packages
++#   install_python Python.xcframework app
++#   install_site_packages Python.xcframework app_packages
 +# -----
 +
 +# Copy the standard library from the XCframework into the app bundle.
@@ -3614,7 +2896,7 @@ index 00000000000..5598e6e1bcb
 +        fi
 +    elif [ "$EFFECTIVE_PLATFORM_NAME" = "-watchos" ]; then
 +        echo "Installing Python modules for watchOS Device"
-+        SLICE_FOLDER="watchos-arm64"
++        SLICE_FOLDER="watchos-arm64_32"
 +    elif [ "$EFFECTIVE_PLATFORM_NAME" = "-xrsimulator" ]; then
 +        echo "Installing Python modules for visionOS Simulator"
 +        SLICE_FOLDER="xros-arm64-simulator"
@@ -3719,22 +3001,41 @@ index 00000000000..5598e6e1bcb
 +#
 +# Accepts 1 or more arguments:
 +# 1. The path, relative to the root of the Xcode project, where the Python
-+#    XCframework can be found. If the XCframework is in the root of the project,
-+# 2+. The path of a package, relative to the root of the packaged app, that contains
-+#     library content that should be processed for binary libraries.
++#    XCframework can be found.
++# 2+. The path of any package, relative to the root of the Xcode project, that contains
++#     user-space Python code that should be processed for binary libraries.
 +install_python() {
 +    PYTHON_XCFRAMEWORK_PATH=$1
 +    shift
 +
 +    install_stdlib "$PYTHON_XCFRAMEWORK_PATH"
-+    PYTHON_VER=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib" | grep -E "^python3\.\d+$")
-+    echo "Install Python $PYTHON_VER standard library extension modules..."
-+    process_dylibs "$PYTHON_XCFRAMEWORK_PATH" python/lib/$PYTHON_VER/lib-dynload
++    PYTHON_LIBDIR=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib" | grep -E "^python3\.\d+$")
++
++    echo "Install Python $PYTHON_LIBDIR standard library extension modules..."
++    process_dylibs "$PYTHON_XCFRAMEWORK_PATH" python/lib/$PYTHON_LIBDIR/lib-dynload
 +
 +    for package_path in "$@"; do
 +        echo "Installing $package_path extension modules ..."
 +        process_dylibs "$PYTHON_XCFRAMEWORK_PATH" "$package_path"
 +    done
++}
++
++# The entry point for post-processing the site packages for a Python XCframework.
++#
++# Accepts 2 arguments:
++# 1. The path, relative to the root of the Xcode project, where the Python
++#    XCframework can be found.
++# 2. The path, relative to the root of the Xcode project, that contains
++#    the site-packages content for the app.
++install_site_packages() {
++    PYTHON_XCFRAMEWORK_PATH=$1
++    APP_PACKAGES_PATH=$2
++    PYTHON_LIBDIR=$(ls -1 "$CODESIGNING_FOLDER_PATH/python/lib" | grep -E "^python3\.\d+[a-z]*$")
++
++    echo "Install Python $PYTHON_LIBDIR site-packages extension modules..."
++    rm -rf "$CODESIGNING_FOLDER_PATH/python/lib/$PYTHON_LIBDIR/site-packages"
++    mv "$CODESIGNING_FOLDER_PATH/$APP_PACKAGES_PATH" "$CODESIGNING_FOLDER_PATH/python/lib/$PYTHON_LIBDIR/site-packages"
++    process_dylibs "$PYTHON_XCFRAMEWORK_PATH" python/lib/$PYTHON_LIBDIR/site-packages
 +}
 diff --git a/Platforms/Apple/testbed/Python.xcframework/build/watchOS-dylib-Info-template.plist b/Platforms/Apple/testbed/Python.xcframework/build/watchOS-dylib-Info-template.plist
 new file mode 100644
@@ -3896,10 +3197,10 @@ index 00000000000..4cf00dd0f9d
 +process handle SIGXFSZ -n true -p true -s false
 diff --git a/Platforms/Apple/testbed/TestbedTests/TestbedTests.m b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 new file mode 100644
-index 00000000000..cc0d9224042
+index 00000000000..6f1e1d79a91
 --- /dev/null
 +++ b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,141 @@
 +#import <XCTest/XCTest.h>
 +#import <Python/Python.h>
 +
@@ -3913,17 +3214,9 @@ index 00000000000..cc0d9224042
 +- (void)testPython {
 +    const char **argv;
 +    int exit_code;
-+    int failed;
 +    PyStatus status;
 +    PyPreConfig preconfig;
 +    PyConfig config;
-+    PyObject *app_packages_path;
-+    PyObject *method_args;
-+    PyObject *result;
-+    PyObject *site_module;
-+    PyObject *site_addsitedir_attr;
-+    PyObject *sys_module;
-+    PyObject *sys_path_attr;
 +    NSArray *test_args;
 +    NSString *python_home;
 +    NSString *path;
@@ -4015,6 +3308,16 @@ index 00000000000..cc0d9224042
 +        return;
 +    }
 +
++    path = [NSString stringWithFormat:@"%@/app", resourcePath, nil];
++    NSLog(@"App path: %@", path);
++    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
++    status = PyWideStringList_Insert(&config.module_search_paths, 0, wtmp_str);
++    if (PyStatus_Exception(status)) {
++        XCTFail(@"Unable to add app to sys.path");
++        return;
++    }
++    PyMem_RawFree(wtmp_str);
++
 +    NSLog(@"Initializing Python runtime...");
 +    status = Py_InitializeFromConfig(&config);
 +    if (PyStatus_Exception(status)) {
@@ -4022,65 +3325,6 @@ index 00000000000..cc0d9224042
 +        PyConfig_Clear(&config);
 +        return;
 +    }
-+
-+    // Add app_packages as a site directory. This both adds to sys.path,
-+    // and ensures that any .pth files in that directory will be executed.
-+    site_module = PyImport_ImportModule("site");
-+    if (site_module == NULL) {
-+        XCTFail(@"Could not import site module");
-+        return;
-+    }
-+
-+    site_addsitedir_attr = PyObject_GetAttrString(site_module, "addsitedir");
-+    if (site_addsitedir_attr == NULL || !PyCallable_Check(site_addsitedir_attr)) {
-+        XCTFail(@"Could not access site.addsitedir");
-+        return;
-+    }
-+
-+    path = [NSString stringWithFormat:@"%@/app_packages", resourcePath, nil];
-+    NSLog(@"App packages path: %@", path);
-+    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
-+    app_packages_path = PyUnicode_FromWideChar(wtmp_str, wcslen(wtmp_str));
-+    if (app_packages_path == NULL) {
-+        XCTFail(@"Could not convert app_packages path to unicode");
-+        return;
-+    }
-+    PyMem_RawFree(wtmp_str);
-+
-+    method_args = Py_BuildValue("(O)", app_packages_path);
-+    if (method_args == NULL) {
-+        XCTFail(@"Could not create arguments for site.addsitedir");
-+        return;
-+    }
-+
-+    result = PyObject_CallObject(site_addsitedir_attr, method_args);
-+    if (result == NULL) {
-+        XCTFail(@"Could not add app_packages directory using site.addsitedir");
-+        return;
-+    }
-+
-+    // Add test code to sys.path
-+    sys_module = PyImport_ImportModule("sys");
-+    if (sys_module == NULL) {
-+        XCTFail(@"Could not import sys module");
-+        return;
-+    }
-+
-+    sys_path_attr = PyObject_GetAttrString(sys_module, "path");
-+    if (sys_path_attr == NULL) {
-+        XCTFail(@"Could not access sys.path");
-+        return;
-+    }
-+
-+    path = [NSString stringWithFormat:@"%@/app", resourcePath, nil];
-+    NSLog(@"App path: %@", path);
-+    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
-+    failed = PyList_Insert(sys_path_attr, 0, PyUnicode_FromString([path UTF8String]));
-+    if (failed) {
-+        XCTFail(@"Unable to add app to sys.path");
-+        return;
-+    }
-+    PyMem_RawFree(wtmp_str);
 +
 +    // Ensure the working directory is the app folder.
 +    chdir([path UTF8String]);
@@ -4100,10 +3344,10 @@ index 00000000000..cc0d9224042
 +@end
 diff --git a/Platforms/Apple/testbed/__main__.py b/Platforms/Apple/testbed/__main__.py
 new file mode 100644
-index 00000000000..7a7f7c97f35
+index 00000000000..59b0f9871f5
 --- /dev/null
 +++ b/Platforms/Apple/testbed/__main__.py
-@@ -0,0 +1,488 @@
+@@ -0,0 +1,489 @@
 +import argparse
 +import json
 +import os
@@ -4308,6 +3552,7 @@ index 00000000000..7a7f7c97f35
 +        "__main__.py",
 +        "TestbedTests",
 +        "Testbed.lldbinit",
++        "prepare_python_code.sh",
 +        f"{platform}Testbed",
 +        f"{platform}Testbed.xcodeproj",
 +        f"{platform}Testbed.xctestplan",
@@ -4594,10 +3839,10 @@ index 00000000000..7a7f7c97f35
 +    main()
 diff --git a/Platforms/Apple/testbed/iOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/iOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
-index 00000000000..b15a72f3ad9
+index 00000000000..8be63232bba
 --- /dev/null
 +++ b/Platforms/Apple/testbed/iOSTestbed.xcodeproj/project.pbxproj
-@@ -0,0 +1,534 @@
+@@ -0,0 +1,536 @@
 +// !$*UTF8*$!
 +{
 +	archiveVersion = 1;
@@ -4649,6 +3894,7 @@ index 00000000000..b15a72f3ad9
 +/* End PBXCopyFilesBuildPhase section */
 +
 +/* Begin PBXFileReference section */
++		60214C9030AD4273006FA640 /* prepare_python_code.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = prepare_python_code.sh; sourceTree = "<group>"; };
 +		607A66122B0EFA380010BFC8 /* iOSTestbed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iOSTestbed.app; sourceTree = BUILT_PRODUCTS_DIR; };
 +		607A662D2B0EFA3A0010BFC8 /* iOSTestbedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iOSTestbedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 +		607A664A2B0EFB310010BFC8 /* Python.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = Python.xcframework; sourceTree = "<group>"; };
@@ -4710,6 +3956,7 @@ index 00000000000..b15a72f3ad9
 +			children = (
 +				60FE0EFB2E56BB6D00524F87 /* iOSTestbed.xctestplan */,
 +				607A664A2B0EFB310010BFC8 /* Python.xcframework */,
++				60214C9030AD4273006FA640 /* prepare_python_code.sh */,
 +				607A66142B0EFA380010BFC8 /* iOSTestbed */,
 +				607A66302B0EFA3A0010BFC8 /* TestbedTests */,
 +				607A66132B0EFA380010BFC8 /* Products */,
@@ -4850,7 +4097,7 @@ index 00000000000..b15a72f3ad9
 +			);
 +			runOnlyForDeploymentPostprocessing = 0;
 +			shellPath = /bin/sh;
-+			shellScript = "set -e\nsource \"$PROJECT_DIR/Python.xcframework/build/utils.sh\"\ninstall_python Python.xcframework app app_packages\n";
++			shellScript = "set -e\nsource \"$PROJECT_DIR/prepare_python_code.sh\"\n";
 +			showEnvVarsInLog = 0;
 +		};
 +/* End PBXShellScriptBuildPhase section */
@@ -5558,6 +4805,17 @@ index 00000000000..e32bd78c9b4
 +        return UIApplicationMain(argc, argv, nil, appDelegateClassName);
 +    }
 +}
+diff --git a/Platforms/Apple/testbed/prepare_python_code.sh b/Platforms/Apple/testbed/prepare_python_code.sh
+new file mode 100644
+index 00000000000..69238fab510
+--- /dev/null
++++ b/Platforms/Apple/testbed/prepare_python_code.sh
+@@ -0,0 +1,5 @@
++#!/bin/sh
++set -e
++source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
++install_python "Python.xcframework" app
++install_site_packages "Python.xcframework" app_packages
 diff --git a/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj b/Platforms/Apple/testbed/tvOSTestbed.xcodeproj/project.pbxproj
 new file mode 100644
 index 00000000000..e63359e6cc4
