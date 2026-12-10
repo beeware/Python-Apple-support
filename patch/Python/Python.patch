@@ -6835,10 +6835,10 @@ index 00000000000..4cf00dd0f9d
 +process handle SIGXFSZ -n true -p true -s false
 diff --git a/Platforms/Apple/testbed/TestbedTests/TestbedTests.m b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 new file mode 100644
-index 00000000000..6f1e1d79a91
+index 00000000000..9b18b154278
 --- /dev/null
 +++ b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,159 @@
 +#import <XCTest/XCTest.h>
 +#import <Python/Python.h>
 +
@@ -6859,6 +6859,9 @@ index 00000000000..6f1e1d79a91
 +    NSString *python_home;
 +    NSString *path;
 +    wchar_t *wtmp_str;
++    PyObject *sys_path;
++    PyObject *app_path;
++    int failed;
 +
 +    NSString *resourcePath = [[NSBundle mainBundle] resourcePath];
 +
@@ -6946,21 +6949,36 @@ index 00000000000..6f1e1d79a91
 +        return;
 +    }
 +
-+    path = [NSString stringWithFormat:@"%@/app", resourcePath, nil];
-+    NSLog(@"App path: %@", path);
-+    wtmp_str = Py_DecodeLocale([path UTF8String], NULL);
-+    status = PyWideStringList_Insert(&config.module_search_paths, 0, wtmp_str);
-+    if (PyStatus_Exception(status)) {
-+        XCTFail(@"Unable to add app to sys.path");
-+        return;
-+    }
-+    PyMem_RawFree(wtmp_str);
-+
 +    NSLog(@"Initializing Python runtime...");
 +    status = Py_InitializeFromConfig(&config);
 +    if (PyStatus_Exception(status)) {
 +        XCTFail(@"Unable to initialize Python interpreter: %s", status.err_msg);
 +        PyConfig_Clear(&config);
++        return;
++    }
++    PyConfig_Clear(&config);
++
++    // Add the app folder to the start of sys.path. On Python 3.11,
++    // PyConfig_Read() no longer computes the default module search paths, so
++    // any value inserted into config.module_search_paths before
++    // initialization would be discarded when the path is computed. Instead,
++    // modify sys.path directly once initialization has completed.
++    path = [NSString stringWithFormat:@"%@/app", resourcePath, nil];
++    NSLog(@"App path: %@", path);
++    sys_path = PySys_GetObject("path");  // borrowed reference
++    if (sys_path == NULL || !PyList_Check(sys_path)) {
++        XCTFail(@"Could not access sys.path");
++        return;
++    }
++    app_path = PyUnicode_DecodeFSDefault([path UTF8String]);
++    if (app_path == NULL) {
++        XCTFail(@"Could not convert app path to a Python string");
++        return;
++    }
++    failed = PyList_Insert(sys_path, 0, app_path);
++    Py_DECREF(app_path);
++    if (failed) {
++        XCTFail(@"Unable to add app to sys.path");
 +        return;
 +    }
 +
@@ -6982,7 +7000,7 @@ index 00000000000..6f1e1d79a91
 +@end
 diff --git a/Platforms/Apple/testbed/__main__.py b/Platforms/Apple/testbed/__main__.py
 new file mode 100644
-index 00000000000..1061950c57c
+index 00000000000..981b6f79d38
 --- /dev/null
 +++ b/Platforms/Apple/testbed/__main__.py
 @@ -0,0 +1,494 @@
@@ -7243,8 +7261,8 @@ index 00000000000..1061950c57c
 +            ).resolve()
 +            xc_framework_path.unlink()
 +            xc_framework_path.symlink_to(
-+                resolved_xc_framework_path.relative_to(
-+                    xc_framework_path.parent, walk_up=True
++                relative_to(
++                    resolved_xc_framework_path, xc_framework_path.parent
 +                )
 +            )
 +            print(" done")
@@ -7260,8 +7278,8 @@ index 00000000000..1061950c57c
 +            ).resolve()
 +            test_framework_path.unlink()
 +            test_framework_path.symlink_to(
-+                orig_test_framework_path.relative_to(
-+                    test_framework_path.parent, walk_up=True
++                relative_to(
++                    orig_test_framework_path, test_framework_path.parent
 +                )
 +            )
 +            print(" done")
