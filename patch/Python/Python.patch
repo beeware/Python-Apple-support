@@ -28,6 +28,24 @@ index 6fbab1dd1ee..c79386232c9 100644
        - id: ruff-format
          name: Run Ruff (format) on Doc/
          args: [--exit-non-zero-on-fix]
+diff --git a/Doc/using/ios.rst b/Doc/using/ios.rst
+index e4d1c8337c5..af456237716 100644
+--- a/Doc/using/ios.rst
++++ b/Doc/using/ios.rst
+@@ -249,10 +249,10 @@
+    * Signal handlers (:c:member:`PyConfig.install_signal_handlers`) are *enabled*;
+    * System logging (:c:member:`PyConfig.use_system_logger`) is *enabled*
+      (optional, but strongly recommended; this is enabled by default);
+-   * The interpreter's home direectory (:c:member:`PyConfig.home`) is configured
++   * The interpreter's home directory (:c:member:`PyConfig.home`) is configured
+      to point at the ``python`` subfolder of your app's bundle; and
+-   * The interpreter's module search paths (:c:member:`PyConfig.home`) includes
+-     the ``app`` subfolder of your app's bundle.
++   * The interpreter's module search path (:c:member:`PyConfig.module_search_paths`)
++     includes the ``app`` subfolder of your app's bundle.
+ 
+    Your app's bundle location can be determined using ``[[NSBundle mainBundle]
+    resourcePath]``.
 diff --git a/Include/internal/mimalloc/mimalloc/prim.h b/Include/internal/mimalloc/mimalloc/prim.h
 index a73d795c7d4..d3822d390db 100644
 --- a/Include/internal/mimalloc/mimalloc/prim.h
@@ -2905,7 +2923,7 @@ index 00000000000..4cf00dd0f9d
 +process handle SIGXFSZ -n true -p true -s false
 diff --git a/Platforms/Apple/testbed/TestbedTests/TestbedTests.m b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 new file mode 100644
-index 00000000000..f51d45293a6
+index 00000000000..fa9ff94473e
 --- /dev/null
 +++ b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 @@ -0,0 +1,143 @@
@@ -2959,10 +2977,10 @@ index 00000000000..f51d45293a6
 +        argv[i] = [[test_args objectAtIndex:i+1] UTF8String];
 +    }
 +
-+    // Generate an isolated Python configuration.
-+    NSLog(@"Configuring isolated Python...");
-+    PyPreConfig_InitIsolatedConfig(&preconfig);
-+    PyConfig_InitIsolatedConfig(&config);
++    // Generate a Python configuration.
++    NSLog(@"Configuring Python...");
++    PyPreConfig_InitPythonConfig(&preconfig);
++    PyConfig_InitPythonConfig(&config);
 +
 +    // Configure the Python interpreter:
 +    // Enforce UTF-8 encoding for stderr, stdout, file-system encoding and locale.
