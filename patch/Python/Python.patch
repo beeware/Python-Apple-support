@@ -994,10 +994,10 @@ index e1a3111f36a..f55a12f1ab8 100644
     editors.rst
 diff --git a/Doc/using/ios.rst b/Doc/using/ios.rst
 new file mode 100644
-index 00000000000..db5cc0eb681
+index 00000000000..8708f21d87e
 --- /dev/null
 +++ b/Doc/using/ios.rst
-@@ -0,0 +1,359 @@
+@@ -0,0 +1,358 @@
 +.. _using-ios:
 +
 +===================
@@ -1231,13 +1231,12 @@ index 00000000000..db5cc0eb681
 +   * Buffered stdio (:c:member:`PyConfig.buffered_stdio`) is *disabled*;
 +   * Writing bytecode (:c:member:`PyConfig.write_bytecode`) is *disabled*;
 +   * Signal handlers (:c:member:`PyConfig.install_signal_handlers`) are *enabled*;
-+   * :envvar:`PYTHONHOME` for the interpreter is configured to point at the
-+     ``python`` subfolder of your app's bundle; and
-+   * The :envvar:`PYTHONPATH` for the interpreter includes:
-+
-+     - the ``python/lib/python3.X`` subfolder of your app's bundle,
-+     - the ``python/lib/python3.X/lib-dynload`` subfolder of your app's bundle, and
-+     - the ``app`` subfolder of your app's bundle
++   * System logging (:c:member:`PyConfig.use_system_logger`) is *enabled*
++     (optional, but strongly recommended; this is enabled by default);
++   * The interpreter's home directory (:c:member:`PyConfig.home`) is configured
++     to point at the ``python`` subfolder of your app's bundle; and
++   * The interpreter's module search path (:c:member:`PyConfig.module_search_paths`)
++     includes the ``app`` subfolder of your app's bundle.
 +
 +   Your app's bundle location can be determined using ``[[NSBundle mainBundle]
 +   resourcePath]``.
@@ -6749,7 +6748,7 @@ index 00000000000..4cf00dd0f9d
 +process handle SIGXFSZ -n true -p true -s false
 diff --git a/Platforms/Apple/testbed/TestbedTests/TestbedTests.m b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 new file mode 100644
-index 00000000000..6f1e1d79a91
+index 00000000000..8603866c86e
 --- /dev/null
 +++ b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 @@ -0,0 +1,141 @@
@@ -6803,10 +6802,10 @@ index 00000000000..6f1e1d79a91
 +        argv[i] = [[test_args objectAtIndex:i+1] UTF8String];
 +    }
 +
-+    // Generate an isolated Python configuration.
-+    NSLog(@"Configuring isolated Python...");
-+    PyPreConfig_InitIsolatedConfig(&preconfig);
-+    PyConfig_InitIsolatedConfig(&config);
++    // Generate a Python configuration.
++    NSLog(@"Configuring Python...");
++    PyPreConfig_InitPythonConfig(&preconfig);
++    PyConfig_InitPythonConfig(&config);
 +
 +    // Configure the Python interpreter:
 +    // Enforce UTF-8 encoding for stderr, stdout, file-system encoding and locale.
