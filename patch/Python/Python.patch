@@ -25,7 +25,7 @@ index 9428c4d7cb5..b8c7de11542 100644
          name: Run Ruff (format) on Doc/
          args: [--exit-non-zero-on-fix]
 diff --git a/Doc/using/ios.rst b/Doc/using/ios.rst
-index 9921fd6114b..66601a33ed8 100644
+index 9921fd6114b..7f87ea8aa84 100644
 --- a/Doc/using/ios.rst
 +++ b/Doc/using/ios.rst
 @@ -170,7 +170,7 @@
@@ -64,7 +64,7 @@ index 9921fd6114b..66601a33ed8 100644
  
     - Build Options
  
-@@ -211,86 +208,24 @@
+@@ -211,118 +208,52 @@
  
       * Quoted Include In Framework Header: No
  
@@ -92,23 +92,23 @@ index 9921fd6114b..66601a33ed8 100644
 -           echo "Installing Python modules for iOS Device"
 -           rsync -au --delete "$PROJECT_DIR/Python.xcframework/ios-arm64/lib/" "$CODESIGNING_FOLDER_PATH/python/lib/"
 -       fi
-+      set -e
-+      source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
-+      install_python Python.xcframework app
- 
+-
 -   Note that the name of the simulator "slice" in the XCframework may be
 -   different, depending the CPU architectures your ``XCFramework`` supports.
-+   If you have placed your XCframework somewhere other than the root of your
-+   project, modify the path to the first argument.
- 
+-
 -9. Add a second build step that processes the binary extension modules in the
 -   standard library into "Framework" format. Add a "Run Script" build step
 -   *directly after* the one you added in step 8, named "Prepare Python Binary
 -   Modules". It should also have "Based on dependency analysis" unchecked, with
 -   the following script content:
--
++      set -e
++      source "$PROJECT_DIR/Python.xcframework/build/utils.sh"
++      install_python Python.xcframework app
+ 
 -   .. code-block:: bash
--
++   If you have placed your XCframework somewhere other than the root of your
++   project, modify the path to the first argument.
+ 
 -       set -e
 -
 -       install_dylib () {
@@ -164,7 +164,22 @@ index 9921fd6114b..66601a33ed8 100644
  
     * UTF-8 mode (:c:member:`PyPreConfig.utf8_mode`) is *enabled*;
     * Buffered stdio (:c:member:`PyConfig.buffered_stdio`) is *disabled*;
-@@ -307,22 +242,19 @@
+    * Writing bytecode (:c:member:`PyConfig.write_bytecode`) is *disabled*;
+    * Signal handlers (:c:member:`PyConfig.install_signal_handlers`) are *enabled*;
+-   * :envvar:`PYTHONHOME` for the interpreter is configured to point at the
+-     ``python`` subfolder of your app's bundle; and
+-   * The :envvar:`PYTHONPATH` for the interpreter includes:
+-
+-     - the ``python/lib/python3.X`` subfolder of your app's bundle,
+-     - the ``python/lib/python3.X/lib-dynload`` subfolder of your app's bundle, and
+-     - the ``app`` subfolder of your app's bundle
++   * System logging (:c:member:`PyConfig.use_system_logger`) is *enabled*
++     (optional, but strongly recommended; this is enabled by default);
++   * The interpreter's home directory (:c:member:`PyConfig.home`) is configured
++     to point at the ``python`` subfolder of your app's bundle; and
++   * The interpreter's module search path (:c:member:`PyConfig.module_search_paths`)
++     includes the ``app`` subfolder of your app's bundle.
+ 
     Your app's bundle location can be determined using ``[[NSBundle mainBundle]
     resourcePath]``.
  
@@ -178,15 +193,15 @@ index 9921fd6114b..66601a33ed8 100644
 -  should also purge any binaries that are not appropriate for the platform a
 -  specific build is targeting (i.e., delete any device binaries if you're
 -  building an app targeting the simulator).
--
--* Any folders that contain third-party binaries must be processed into
--  framework form by step 9. The invocation of ``install_dylib`` that processes
--  the ``lib-dynload`` folder can be copied and adapted for this purpose.
 +  either associated with the app target, or are explicitly copied as part of
 +  step 7. Step 7 should also purge any binaries that are not appropriate for
 +  the platform a specific build is targeting (i.e., delete any device binaries
 +  if you're building an app targeting the simulator).
  
+-* Any folders that contain third-party binaries must be processed into
+-  framework form by step 9. The invocation of ``install_dylib`` that processes
+-  the ``lib-dynload`` folder can be copied and adapted for this purpose.
+-
 -* If you're using a separate folder for third-party packages, ensure that folder
 -  is included as part of the :envvar:`PYTHONPATH` configuration in step 10.
 +* If you're using a separate folder for third-party packages, ensure that
@@ -195,7 +210,7 @@ index 9921fd6114b..66601a33ed8 100644
  
  * If any of the folders that contain third-party packages will contain ``.pth``
    files, you should add that folder as a *site directory* (using
-@@ -332,25 +264,30 @@
+@@ -332,25 +263,30 @@
  Testing a Python package
  ------------------------
  
@@ -209,17 +224,11 @@ index 9921fd6114b..66601a33ed8 100644
 +After building or obtaining an iOS XCFramework (see :source:`Apple/iOS/README.md`
 +for details), create a clone of the Python iOS testbed project. If you used the
 +``Apple`` build script to build the XCframework, you can run:
-+
-+.. code-block:: bash
-+
-+    $ python cross-build/iOS/testbed clone --app <path/to/module1> --app <path/to/module2> app-testbed
-+
-+Or, if you've sourced your own XCframework, by running:
  
  .. code-block:: bash
  
 -    $ python iOS/testbed clone --framework <path/to/Python.xcframework> --app <path/to/module1> --app <path/to/module2> app-testbed
-+    $ python Apple/testbed clone --platform iOS --framework <path/to/Python.xcframework> --app <path/to/module1> --app <path/to/module2> app-testbed
++    $ python cross-build/iOS/testbed clone --app <path/to/module1> --app <path/to/module2> app-testbed
  
 -You will need to modify the ``iOS/testbed`` reference to point to that
 -directory in the CPython source tree; any folders specified with the ``--app``
@@ -229,6 +238,12 @@ index 9921fd6114b..66601a33ed8 100644
 -additional dependencies, they can be installed into the
 -``app-testbed/iOSTestbed/app_packages`` folder (using ``pip install --target
 -app-testbed/iOSTestbed/app_packages`` or similar).
++Or, if you've sourced your own XCframework, by running:
++
++.. code-block:: bash
++
++    $ python Apple/testbed clone --platform iOS --framework <path/to/Python.xcframework> --app <path/to/module1> --app <path/to/module2> app-testbed
++
 +Any folders specified with the ``--app`` flag will be copied into the cloned
 +testbed project. The resulting testbed will be created in the ``app-testbed``
 +folder. In this example, the ``module1`` and ``module2`` would be importable
@@ -238,7 +253,7 @@ index 9921fd6114b..66601a33ed8 100644
  
  You can then use the ``app-testbed`` folder to run the test suite for your app,
  For example, if ``module1.tests`` was the entry point to your test suite, you
-@@ -379,7 +316,7 @@
+@@ -379,7 +315,7 @@
  arguments.
  
  The test plan also disables parallel testing, and specifies the use of the
@@ -247,7 +262,7 @@ index 9921fd6114b..66601a33ed8 100644
  default debugger configuration disables automatic breakpoints on the
  ``SIGINT``, ``SIGUSR1``, ``SIGUSR2``, and ``SIGXFSZ`` signals.
  
-@@ -389,7 +326,12 @@
+@@ -389,7 +325,12 @@
  The only mechanism for distributing apps to third-party iOS devices is to
  submit the app to the iOS App Store; apps submitted for distribution must pass
  Apple's app review process. This process includes a set of automated validation
@@ -261,7 +276,7 @@ index 9921fd6114b..66601a33ed8 100644
  
  The Python standard library contains some code that is known to violate these
  automated rules. While these violations appear to be false positives, Apple's
-@@ -400,3 +342,18 @@
+@@ -400,3 +341,18 @@
  :source:`a patch file <Mac/Resources/app-store-compliance.patch>` that will remove
  all code that is known to cause issues with the App Store review process. This
  patch is applied automatically when building for iOS.
@@ -3197,7 +3212,7 @@ index 00000000000..4cf00dd0f9d
 +process handle SIGXFSZ -n true -p true -s false
 diff --git a/Platforms/Apple/testbed/TestbedTests/TestbedTests.m b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 new file mode 100644
-index 00000000000..6f1e1d79a91
+index 00000000000..8603866c86e
 --- /dev/null
 +++ b/Platforms/Apple/testbed/TestbedTests/TestbedTests.m
 @@ -0,0 +1,141 @@
@@ -3251,10 +3266,10 @@ index 00000000000..6f1e1d79a91
 +        argv[i] = [[test_args objectAtIndex:i+1] UTF8String];
 +    }
 +
-+    // Generate an isolated Python configuration.
-+    NSLog(@"Configuring isolated Python...");
-+    PyPreConfig_InitIsolatedConfig(&preconfig);
-+    PyConfig_InitIsolatedConfig(&config);
++    // Generate a Python configuration.
++    NSLog(@"Configuring Python...");
++    PyPreConfig_InitPythonConfig(&preconfig);
++    PyConfig_InitPythonConfig(&config);
 +
 +    // Configure the Python interpreter:
 +    // Enforce UTF-8 encoding for stderr, stdout, file-system encoding and locale.
